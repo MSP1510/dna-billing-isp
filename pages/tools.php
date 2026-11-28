@@ -16,7 +16,8 @@ if (isset($_POST['save_pay'])) {
             }
         }
     }
-    mysqli_query($conn,"$ncs = mysqli_real_escape_string($conn, trim($_POST['no_cs'] ?? '')); mysqli_query($conn, "UPDATE pengaturan SET no_cs='$ncs', info_bank='$_POST[bank]', info_ewallet='$_POST[ewal]', url_qris='$qris_url', wa_endpoint='$_POST[ep]', wa_api_key='$_POST[ky]' WHERE id=1"); //
+    $ncs = mysqli_real_escape_string($conn, trim($_POST['no_cs'] ?? ''));
+    mysqli_query($conn, "UPDATE pengaturan SET no_cs='$ncs', info_bank='$_POST[bank]', info_ewallet='$_POST[ewal]', url_qris='$qris_url', wa_endpoint='$_POST[ep]', wa_api_key='$_POST[ky]' WHERE id=1");
     echo "<div class='card' style='border-left:4px solid #00a65a'>Pengaturan Bank, E-Wallet & QRIS tersimpan!</div>";
     $cfg = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM pengaturan WHERE id=1"));
 }
