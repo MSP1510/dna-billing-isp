@@ -1,4 +1,10 @@
 <?php cekAkses(['owner']);
+if (isset($_POST['logout_wa'])) {
+    @shell_exec("sudo /usr/bin/rm -rf /opt/dna-wa-gateway/auth_session/* /tmp/dna_wa.json");
+    @shell_exec("sudo /usr/bin/systemctl restart dna-wa.service");
+    sleep(2);
+    echo "<div class=\x27card\x27 style=\x27border-left:4px solid #f39c12;background:#fffbeb\x27><b>Sesi WhatsApp Lama Diputuskan!</b> Tunggu 3-5 detik lalu klik <b>Refresh QR Code</b> jika QR baru belum muncul.</div>";
+}
 if (isset($_POST['save_pay'])) {
     $qris_url = mysqli_real_escape_string($conn, $_POST['qris']);
     if (!empty($_FILES['foto_qris']['name'])) {
@@ -29,7 +35,10 @@ $wa_st = $wa_raw ? json_decode($wa_raw, true) : ['status'=>'Menunggu service WA.
     <?php elseif($wa_st['status']=='TERHUBUNG'): ?>
       <div style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;font-size:13px">Nomor WhatsApp Anda sudah terhubung!</div>
     <?php endif; ?>
-    <a href="?page=tools" class="btn" style="margin-top:8px">Refresh QR Code</a>
+    <form method="POST" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+  <a href="?page=tools" class="btn">Refresh QR Code</a>
+  <button type="submit" name="logout_wa" onclick="return confirm('Putuskan tautan nomor WhatsApp saat ini dan buat QR Code baru?')" class="btn btn-r">Logout / Ganti Nomor WA</button>
+</form>
   </div>
   <div class="card">
     <h4>2. Template Bank, E-Wallet & Foto QRIS</h4>
