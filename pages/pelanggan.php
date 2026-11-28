@@ -49,11 +49,26 @@ if (isset($_POST['add_pel'])) {
 }
 
 if (isset($_POST['edit_pel'])) {
-    $id = (int)$_POST['id_pel']; $pid_pkt = (int)$_POST['p']; $rid = (int)$_POST['nas'];
-    mysqli_query($conn,"UPDATE pelanggan SET nama='$_POST[n]', no_wa='$_POST[w]', paket_id=$pid_pkt, router_id=$rid, tipe_layanan='$_POST[t]', pppoe_user='$_POST[u]', ip_static='$_POST[ip]', jatuh_tempo='$_POST[jt]' WHERE id=$id");
-    $p = mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM pelanggan WHERE ".($f_rid>0?"router_id=$f_rid AND ":"")." id=$id"));
-    $pk = mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM paket WHERE id=$pid_pkt"));
-    sinkronMikrotik($conn, $api, $p, $pk, $p['status']);
+    $id = (int)$_POST['id_pel'];
+    $pid_pkt = (int)($_POST['p'] ?? 0);
+    $rid = (int)($_POST['nas'] ?? 0);
+    $en = mysqli_real_escape_string($conn, trim($_POST['n'] ?? ''));
+    $ew = mysqli_real_escape_string($conn, trim($_POST['w'] ?? ''));
+    $et = mysqli_real_escape_string($conn, trim($_POST['t'] ?? 'pppoe'));
+    $eu = mysqli_real_escape_string($conn, trim($_POST['u'] ?? ''));
+    $eip = mysqli_real_escape_string($conn, trim($_POST['ip'] ?? ''));
+    $jt_raw = trim($_POST['jt'] ?? '');
+    $ejt = ($jt_raw !== '') ? "'" . mysqli_real_escape_string($conn, $jt_raw) . "'" : "NULL";
+    $pkt_sql = ($pid_pkt > 0) ? $pid_pkt : "NULL";
+    $rid_sql = ($rid > 0) ? $rid : "NULL";
+
+    mysqli_query($conn, "UPDATE pelanggan SET nama='$en', no_wa='$ew', paket_id=$pkt_sql, router_id=$rid_sql, tipe_layanan='$et', pppoe_user='$eu', ip_static='$eip', jatuh_tempo=$ejt WHERE id=$id");
+
+    $p = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM pelanggan WHERE id=$id"));
+    $pk = ($pid_pkt > 0) ? mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM paket WHERE id=$pid_pkt")) : null;
+    if ($p && $pk && function_exists('sinkronMikrotik')) {
+        @sinkronMikrotik($conn, $api, $p, $pk, $p['status'] ?? 'aktif');
+    }
     echo "<script>location.href='?page=pelanggan';</script>"; exit;
 }
 
@@ -120,7 +135,7 @@ $cnt_dis = mysqli_num_rows(mysqli_query($conn,"SELECT id FROM pelanggan WHERE ".
   <details style="margin-bottom:14px;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0">
     <summary style="cursor:pointer;font-weight:700;color:#00a65a">+ Tambah Pelanggan Baru</summary>
     <form method="POST" style="margin-top:10px">
-      <select name="nas"><?php $qr=mysqli_query($conn,"SELECT * FROM routers"); while($r=mysqli_fetch_assoc($qr)) $sl_n=($f_rid==(int)$r['id'])?'selected':''; echo "<option value='$r[id]' $sl_n>$r[nama_nas]</option>"; ?></select>
+      <select name="nas"><?php $qr=mysqli_query($conn,"SELECT * FROM routers"); while($r=mysqli_fetch_assoc($qr)) $sl_n=($f_rid==(int)$r['id'])?'selected':''; echo "<option value='$r[id]' $sl_n>$r[nama]</option>"; ?></select>
       <select name="odp"><option value="0">-- Pilih ODP --</option><?php $qo=mysqli_query($conn,"SELECT * FROM odp"); while($o=mysqli_fetch_assoc($qo)) echo "<option value='$o[id]'>$o[nama_odp]</option>"; ?></select>
       <input name="n" placeholder="Nama Pelanggan" required>
       <input name="w" placeholder="No WA (08xx)" required>
@@ -177,22 +192,18 @@ $cnt_dis = mysqli_num_rows(mysqli_query($conn,"SELECT id FROM pelanggan WHERE ".
     <form method="POST" style="margin-top:10px">
       <input type="hidden" name="id_pel" id="ed_id">
       <label style="font-size:11px;font-weight:700">Pilih Paket Langganan Baru:</label>
-      <select name="p" id="ed_pkt" style="width:100%;margin-bottom:8px">
-        <?php $qp=mysqli_query($conn,"SELECT * FROM paket"); while($p=mysqli_fetch_assoc($qp)) echo "<option value='$p[id]'>$p[nama_paket] (Rp ".number_format($p['harga']).")</option>"; ?>
-      </select>
+      <select name="p" id="ed_pkt" style="width:100%;margin:4px 0 8px 0;box-sizing:border-box"><option value="0">-- Pilih Paket Langganan --</option><?php $qp_ed=mysqli_query($conn,"SELECT * FROM paket ORDER BY nama_paket ASC"); if($qp_ed) while($p=mysqli_fetch_assoc($qp_ed)) echo "<option value='{$p['id']}'>" . htmlspecialchars($p['nama_paket'] ?? $p['nama'] ?? 'Paket #'.$p['id']) . " - Rp " . number_format((float)($p['harga']??0)) . "</option>"; ?></select>
       <label style="font-size:11px;font-weight:700">Router NAS:</label>
-      <select name="nas" id="ed_nas" style="width:100%;margin-bottom:8px">
-        <?php $qr=mysqli_query($conn,"SELECT * FROM routers"); while($r=mysqli_fetch_assoc($qr)) $sl_n=($f_rid==(int)$r['id'])?'selected':''; echo "<option value='$r[id]' $sl_n>$r[nama_nas]</option>"; ?>
-      </select>
+      <select name="nas" id="ed_nas" style="width:100%;margin:4px 0 8px 0;box-sizing:border-box"><?php $qr_ed=mysqli_query($conn,"SELECT * FROM routers ORDER BY id ASC"); while($r=mysqli_fetch_assoc($qr_ed)) echo "<option value='{$r['id']}'>" . htmlspecialchars($r['nama_nas'] ?: $r['ip_address']) . "</option>"; ?></select>
       <label style="font-size:11px;font-weight:700">Nama & No WhatsApp:</label>
-      <input name="n" id="ed_nama" style="width:100%;margin-bottom:6px" required>
-      <input name="w" id="ed_wa" style="width:100%;margin-bottom:8px" required>
+      <input name="n" id="ed_nama" style="width:100%;margin:4px 0 6px 0;box-sizing:border-box" required>
+      <input name="w" id="ed_wa" style="width:100%;margin:4px 0 8px 0;box-sizing:border-box" required>
       <label style="font-size:11px;font-weight:700">Tipe & User PPPoE / IP Static:</label>
       <select name="t" id="ed_tipe" style="width:35%"><option value="pppoe">PPPOE</option><option value="static">STATIC</option></select>
       <input name="u" id="ed_user" placeholder="User PPPoE" style="width:60%">
-      <input name="ip" id="ed_ip" placeholder="IP Static" style="width:100%;margin-bottom:8px">
+      <input name="ip" id="ed_ip" placeholder="IP Static" style="width:100%;margin:4px 0 8px 0;box-sizing:border-box">
       <label style="font-size:11px;font-weight:700">Tanggal Jatuh Tempo:</label>
-      <input type="date" name="jt" id="ed_jt" style="width:100%;margin-bottom:12px">
+      <input type="date" name="jt" id="ed_jt" style="width:100%;margin:4px 0 12px 0;box-sizing:border-box">
       <button name="edit_pel" class="btn btn-g">Simpan & Sinkron MikroTik</button>
       <button type="button" onclick="document.getElementById('mdlEditPel').style.display='none'" class="btn btn-r">Batal</button>
     </form>

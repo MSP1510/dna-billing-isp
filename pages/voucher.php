@@ -26,7 +26,7 @@ if(isset($_POST['gen_vcr'])){
   $pk=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM paket WHERE id=".(int)$_POST['paket_id']));
   $rid=(int)($_POST['router_id']??1); $rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=$rid"));
   if($pk){
-    $prof=$pk['nama_paket']; $hrg=(float)$pk['harga']; $masa=$pk['masa_aktif']?:'1 Hari'; $ul=trim($pk['durasi_uptime']??''); $km=trim($_POST['komentar']??'');
+    $prof=$pk['nama_paket']; $hrg=(float)$pk['harga']; $dur_in=trim($_POST['durasi_uptime']??''); $masa=($dur_in!=='')?$dur_in:($pk['masa_aktif']?:'1 Hari'); $ul=trim($pk['durasi_uptime']??''); $km=trim($_POST['komentar']??'');
     $ok=($rt && $api->connect($rt['ip_address'],$rt['username'],$rt['password'],$rt['port']));
     for($i=0;$i<max(1,min(200,(int)$_POST['jumlah']));$i++){
       $kd=acakKodeVoucher(max(4,min(12,(int)$_POST['panjang'])),$_POST['tipe_kode']);
@@ -37,7 +37,7 @@ if(isset($_POST['gen_vcr'])){
       mysqli_query($conn,"INSERT IGNORE INTO radusergroup (username,groupname,priority) VALUES ('$sk','$sp',1)");
       if($ok){ $par=['=name='.$kd,'=password='.$kd,'=profile='.$prof]; if($ul!=='')$par[]='=limit-uptime='.$ul; if($km!=='')$par[]='=comment='.$km; $api->comm('/ip/hotspot/user/add',$par); }
     }
-    if($ok)$api->disconnect(); echo "<script>location.href='?page=voucher';</script>"; exit;
+    if($ok)$api->disconnect(); echo "<script>window.open('cetak_voucher.php?mode=baru&auto_print=1','_blank');location.href='?page=voucher';</script>"; exit;
   }
 }
 if(isset($_GET['del_mt_user'])&&isset($_GET['rid'])){
@@ -49,7 +49,7 @@ if(isset($_GET['del_mt_user'])&&isset($_GET['rid'])){
     if(($cur['user']??'')==$usr&&!empty($cur['id']))$api->comm('/ip/hotspot/active/remove',['=.id='.$cur['id']]); $api->disconnect();
   }
   $sk=mysqli_real_escape_string($conn,$usr); mysqli_query($conn,"DELETE FROM radcheck WHERE username='$sk'"); mysqli_query($conn,"DELETE FROM radusergroup WHERE username='$sk'"); mysqli_query($conn,"DELETE FROM voucher WHERE kode='$sk'");
-  echo "<script>location.href='?page=voucher';</script>"; exit;
+  echo "<script>window.open('cetak_voucher.php?mode=baru&auto_print=1','_blank');location.href='?page=voucher';</script>"; exit;
 }
 $mt_list=[]; $hs_logs=[]; $profiles_opt=[]; $comments_opt=[]; $del_exp=0;
 $qr=mysqli_query($conn,"SELECT * FROM routers ".($f_rid>0?"WHERE id=$f_rid":"ORDER BY id ASC")."");

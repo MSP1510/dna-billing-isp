@@ -13,10 +13,7 @@ class RouterosAPI {
         $this->write('=name=' . $login, false);
         $this->write('=password=' . $password);
         $res = $this->read(false);
-        if (in_array('!done', $res)) {
-            $this->connected = true;
-            return true;
-        }
+        if (in_array('!done', $res)) { $this->connected = true; return true; }
         foreach ($res as $line) {
             if (strpos($line, '=ret=') === 0) {
                 $chal = pack('H*', substr($line, 5));
@@ -25,10 +22,7 @@ class RouterosAPI {
                 $this->write('=name=' . $login, false);
                 $this->write('=response=00' . $md5);
                 $res2 = $this->read(false);
-                if (in_array('!done', $res2)) {
-                    $this->connected = true;
-                    return true;
-                }
+                if (in_array('!done', $res2)) { $this->connected = true; return true; }
             }
         }
         @fclose($this->socket);
@@ -66,18 +60,30 @@ class RouterosAPI {
         $RESPONSE = array();
         if (!$this->socket) return $RESPONSE;
         while (true) {
+            $meta = stream_get_meta_data($this->socket);
+            if ($meta['timed_out'] || $meta['eof']) break;
             $c = fread($this->socket, 1);
             if ($c === false || $c === '') break;
             $BYTE = ord($c);
             $LENGTH = 0;
             if ($BYTE & 128) {
-                if (($BYTE & 192) == 128) $LENGTH = (($BYTE & 63) << 8) + ord(fread($this->socket, 1));
-                elseif (($BYTE & 224) == 192) $LENGTH = (($BYTE & 31) << 16) + (ord(fread($this->socket, 1)) << 8) + ord(fread($this->socket, 1));
-                elseif (($BYTE & 240) == 224) $LENGTH = (($BYTE & 15) << 24) + (ord(fread($this->socket, 1)) << 16) + (ord(fread($this->socket, 1)) << 8) + ord(fread($this->socket, 1));
-                else $LENGTH = (ord(fread($this->socket, 1)) << 24) + (ord(fread($this->socket, 1)) << 16) + (ord(fread($this->socket, 1)) << 8) + ord(fread($this->socket, 1));
-            } else {
-                $LENGTH = $BYTE;
-            }
+                $b1 = fread($this->socket, 1);
+                if ($b1 === false || $b1 === '') break;
+                if (($BYTE & 192) == 128) $LENGTH = (($BYTE & 63) << 8) + ord($b1);
+                elseif (($BYTE & 224) == 192) {
+                    $b2 = fread($this->socket, 1);
+                    if ($b2 === false || $b2 === '') break;
+                    $LENGTH = (($BYTE & 31) << 16) + (ord($b1) << 8) + ord($b2);
+                } elseif (($BYTE & 240) == 224) {
+                    $b2 = fread($this->socket, 1); $b3 = fread($this->socket, 1);
+                    if ($b3 === false || $b3 === '') break;
+                    $LENGTH = (($BYTE & 15) << 24) + (ord($b1) << 16) + (ord($b2) << 8) + ord($b3);
+                } else {
+                    $b2 = fread($this->socket, 1); $b3 = fread($this->socket, 1); $b4 = fread($this->socket, 1);
+                    if ($b4 === false || $b4 === '') break;
+                    $LENGTH = (ord($b1) << 24) + (ord($b2) << 16) + (ord($b3) << 8) + ord($b4);
+                }
+            } else { $LENGTH = $BYTE; }
             $_ = "";
             if ($LENGTH > 0) {
                 $retlen = 0;
