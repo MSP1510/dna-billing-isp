@@ -25,6 +25,6 @@ p{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:16px}
       <div style="text-align:center;margin-top:8px"><img src="<?= htmlspecialchars($cfg['url_qris']) ?>" style="max-width:160px;border-radius:6px"><br><small>Scan QRIS di atas untuk bayar instan</small></div>
     <?php endif; ?>
   </div>
-  <a href="https://wa.me" class="btn">Konfirmasi Pembayaran via WhatsApp</a>
+  <?php $ncs_iso = preg_replace("/\\D/", "", $cfg['no_cs'] ?? '0895630720504'); if(strpos($ncs_iso, '0')===0) $ncs_iso = '62'.substr($ncs_iso,1); ?><a href="https://wa.me<?= $ncs_iso ?>" target="_blank" class="btn">Konfirmasi Pembayaran via WhatsApp</a>
 </div>
 </body></html>

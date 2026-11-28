@@ -16,7 +16,7 @@ if (isset($_POST['save_pay'])) {
             }
         }
     }
-    mysqli_query($conn,"UPDATE pengaturan SET info_bank='$_POST[bank]', info_ewallet='$_POST[ewal]', url_qris='$qris_url', wa_endpoint='$_POST[ep]', wa_api_key='$_POST[ky]' WHERE id=1");
+    mysqli_query($conn,"$ncs = mysqli_real_escape_string($conn, trim($_POST['no_cs'] ?? '')); mysqli_query($conn, "UPDATE pengaturan SET no_cs='$ncs', info_bank='$_POST[bank]', info_ewallet='$_POST[ewal]', url_qris='$qris_url', wa_endpoint='$_POST[ep]', wa_api_key='$_POST[ky]' WHERE id=1"); //
     echo "<div class='card' style='border-left:4px solid #00a65a'>Pengaturan Bank, E-Wallet & QRIS tersimpan!</div>";
     $cfg = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM pengaturan WHERE id=1"));
 }
@@ -43,7 +43,9 @@ $wa_st = $wa_raw ? json_decode($wa_raw, true) : ['status'=>'Menunggu service WA.
   <div class="card">
     <h4>2. Template Bank, E-Wallet & Foto QRIS</h4>
     <form method="POST" enctype="multipart/form-data" style="margin-top:10px">
-      <label style="font-size:12px;font-weight:700">Rekening Bank ({bank}):</label>
+      <label style="font-size:12px;font-weight:700">Nomor WhatsApp CS (Portal Pelanggan & Invoice):</label>
+<input name="no_cs" value="<?= htmlspecialchars($cfg['no_cs']??'0895 6307 20504') ?>" placeholder="Contoh: 0812 3456 7890" style="width:100%;margin-bottom:8px">
+<label style="font-size:12px;font-weight:700">Rekening Bank ({bank}):</label>
       <input name="bank" value="<?= htmlspecialchars($cfg['info_bank']??'') ?>" style="width:100%;margin-bottom:8px">
       <label style="font-size:12px;font-weight:700">Akun E-Wallet ({ewallet}):</label>
       <input name="ewal" value="<?= htmlspecialchars($cfg['info_ewallet']??'') ?>" style="width:100%;margin-bottom:8px">
