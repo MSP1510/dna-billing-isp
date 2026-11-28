@@ -1,5 +1,9 @@
 <?php
 function kirimWA($conn, $no, $pesan, $img = '') {
+    $auto_portal = !empty($_SERVER['HTTP_HOST'])
+        ? (((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'])
+        : 'http://ostddns.us:13725';
+    $pesan = str_replace('{portal_url}', $auto_portal, (string)$pesan);
     $cfg = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM pengaturan WHERE id=1"));
     $no = preg_replace('/[^0-9]/', '', $no);
     if (substr($no, 0, 1) === '0') $no = '62' . substr($no, 1);
