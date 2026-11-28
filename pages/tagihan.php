@@ -9,7 +9,8 @@ function formatPesanWA($tpl, $d) {
         '{periode}' => $d['bulan_tahun'] ?? '',
         '{nominal}' => number_format($d['jumlah'] ?? 0),
         '{jatuh_tempo}' => $d['jatuh_tempo'] ?? '-',
-        '{metode}' => $d['metode_bayar'] ?? 'Tunai'
+        '{metode}' => $d['metode_bayar'] ?? 'Tunai',
+        '{portal_url}' => (!empty($_SERVER['HTTP_HOST']) ? (((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off')?'https':'http').'://'.$_SERVER['HTTP_HOST']) : 'http://ostddns.us:13725')
     ];
     return str_replace(array_keys($rep), array_values($rep), $tpl);
 }
