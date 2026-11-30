@@ -34,12 +34,33 @@ if (isset($_GET['sync_mt']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($
                                 $snm = mysqli_real_escape_string($conn, $nm);
                                 $srl = mysqli_real_escape_string($conn, $cur['rate-limit'] ?? '');
                                 $su  = (int)($cur['shared-users'] ?? 1);
-                                $chk = mysqli_query($conn, "SELECT p.id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.nama_paket='$snm' AND p.tipe='$tp' AND (g.router_id=$rid_cur OR g.router_id IS NULL)");
+                                $bw_id_sync = 0;
+                                if ($srl !== '') {
+                                    $first_rl = explode(' ', trim($srl));
+                                    $parts_rl = explode('/', $first_rl);
+                                    $up_s = mysqli_real_escape_string($conn, trim($parts_rl ?? ''));
+                                    $dl_s = mysqli_real_escape_string($conn, trim($parts_rl ?? $up_s));
+                                    if ($up_s !== '') {
+                                        $qbw = mysqli_query($conn, "SELECT id FROM bandwidth WHERE up_max='$up_s' AND dl_max='$dl_s' LIMIT 1");
+                                        if ($qbw && mysqli_num_rows($qbw) > 0) {
+                                            $bw_id_sync = (int)mysqli_fetch_assoc($qbw)['id'];
+                                        } else {
+                                            $nbw = mysqli_real_escape_string($conn, "BW " . $up_s . "/" . $dl_s);
+                                            mysqli_query($conn, "INSERT INTO bandwidth (nama_bw,up_min,up_max,dl_min,dl_max) VALUES ('$nbw','$up_s','$up_s','$dl_s','$dl_s')");
+                                            $bw_id_sync = (int)mysqli_insert_id($conn);
+                                        }
+                                    }
+                                }
+                                $chk = mysqli_query($conn, "SELECT p.id, p.bw_id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.nama_paket='$snm' AND p.tipe='$tp' AND (g.router_id=$rid_cur OR g.router_id IS NULL)");
                                 if ($chk && mysqli_num_rows($chk) == 0) {
-                                    mysqli_query($conn, "INSERT INTO paket (nama_paket,tipe,bw_id,grup_id,harga_modal,harga,masa_aktif,kuota,shared_users,profile_mikrotik) VALUES ('$snm','$tp',0,$gid,0,0,'30d','Unlimited',$su,'$srl')");
-                                } elseif ($chk && $srl !== '') {
-                                    $pid_ex = (int)mysqli_fetch_assoc($chk)['id'];
-                                    mysqli_query($conn, "UPDATE paket SET profile_mikrotik='$srl' WHERE id=$pid_ex AND (profile_mikrotik IS NULL OR profile_mikrotik='')");
+                                    mysqli_query($conn, "INSERT INTO paket (nama_paket,tipe,bw_id,grup_id,harga_modal,harga,masa_aktif,kuota,shared_users,profile_mikrotik) VALUES ('$snm','$tp',$bw_id_sync,$gid,0,0,'30d','Unlimited',$su,'$srl')");
+                                } elseif ($chk) {
+                                    $row_ex = mysqli_fetch_assoc($chk);
+                                    $pid_ex = (int)$row_ex['id'];
+                                    $bw_upd = ((int)$row_ex['bw_id'] <= 0 && $bw_id_sync > 0) ? ", bw_id=$bw_id_sync" : "";
+                                    if ($srl !== '') {
+                                        mysqli_query($conn, "UPDATE paket SET profile_mikrotik='$srl' $bw_upd WHERE id=$pid_ex");
+                                    }
                                 }
                             }
                             $cur = [];
