@@ -54,7 +54,22 @@ app.post('/pair-code', async (req, res) => {
     const num = String(phone || '').replace(/\D/g, '');
     if (!num) return res.json({ status: false, msg: 'Nomor WA kosong' });
     try {
-        if (!sock) return res.json({ status: false, msg: 'Gateway belum siap' });
+        try { if (sock?.ws) sock.ws.close(); } catch (e) {}
+        fs.rmSync('/opt/dna-wa-gateway/auth_session', { recursive: true, force: true });
+        fs.mkdirSync('/opt/dna-wa-gateway/auth_session', { recursive: true });
+        const { state, saveCreds } = await useMultiFileAuthState('/opt/dna-wa-gateway/auth_session');
+        const { version } = await fetchLatestBaileysVersion();
+        sock = makeWASocket({
+            version, logger, printQRInTerminal: false,
+            browser: ['Ubuntu', 'Chrome', '20.0.04'],
+            auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) }
+        });
+        sock.ev.on('creds.update', saveCreds);
+        sock.ev.on('connection.update', (u) => {
+            if (u.connection === 'open') saveState('TERHUBUNG', '');
+            if (u.connection === 'close' && waStatus === 'TERHUBUNG') setTimeout(startWA, 1500);
+        });
+        await new Promise(r => setTimeout(r, 2000));
         const code = await sock.requestPairingCode(num);
         const fmt = code.match(/.{1,4}/g)?.join('-') || code;
         saveState('Kode Pairing: ' + fmt, '');
