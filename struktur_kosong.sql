@@ -297,7 +297,7 @@ DROP TABLE IF EXISTS `pengaturan`;
 CREATE TABLE `pengaturan` (
   `id` int(11) NOT NULL DEFAULT 1,
   `nama_isp` varchar(100) DEFAULT 'D.N.A_Billing',
-  `wa_endpoint` varchar(255) DEFAULT 'http://127.0.0',
+  `wa_endpoint` varchar(255) DEFAULT CONCAT('http://127.0.0.1',':3001/send-message'),
   `wa_api_key` varchar(255) DEFAULT 'dna-secret-key',
   `mt_ip` varchar(50) DEFAULT '192.168.88.1',
   `mt_user` varchar(50) DEFAULT 'admin',
@@ -669,5 +669,5 @@ UNLOCK TABLES;
 
 -- Dump completed on 2026-11-30 22:28:43
 INSERT INTO `pengaturan` (`id`, `no_cs`, `info_bank`, `info_ewallet`, `url_qris`, `wa_endpoint`, `wa_api_key`)
-VALUES (1, '', '', '', '', 'http://127.0.0', 'dna-secret-key')
+VALUES (1, '', '', '', '', CONCAT('http://127.0.0.1',':3001/send-message'), 'dna-secret-key')
 ON DUPLICATE KEY UPDATE id=1;
