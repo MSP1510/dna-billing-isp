@@ -2,20 +2,21 @@
 if (isset($_POST['req_pair'])) {
     $ph = preg_replace("/\D/", "", trim($_POST['pair_phone'] ?? ''));
     if (strpos($ph, '0') === 0) $ph = '62' . substr($ph, 1);
-    $ch = curl_init("http://127.0.0");
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
-        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "action" => "pair", "phone" => $ph]),
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 25
+    $ctx = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\n",
+            'content' => json_encode(['api_key' => $cfg['wa_api_key'] ?? 'dna-secret-key', 'action' => 'pair', 'phone' => $ph]),
+            'timeout' => 25,
+            'ignore_errors' => true
+        ]
     ]);
-    $res = json_decode((string)@curl_exec($ch), true);
-    @curl_close($ch);
-    if (!empty($res["code"])) {
+    $raw = @file_get_contents('http://127.0.0.1:3001', false, $ctx);
+    $res = json_decode((string)$raw, true);
+    if (!empty($res['code'])) {
         echo "<div class=\x27card\x27 style=\x27border-left:4px solid #27ae60;background:#ecfdf5;text-align:center\x27><div style=\x27font-size:12px;color:#065f46;font-weight:700\x27>Masukkan Kode Pairing ini di WhatsApp HP (Perangkat Tertaut &rarr; Tautkan dengan nomor telepon):</div><div style=\x27font-size:28px;font-weight:900;letter-spacing:4px;color:#065f46;margin:8px 0\x27>{$res[\x27code\x27]}</div></div>";
     } else {
-        $em = htmlspecialchars($res["msg"] ?? "Gagal meminta kode pairing, coba Refresh lalu ulangi.");
+        $em = htmlspecialchars($res['msg'] ?? ($raw ?: 'Tidak ada respon dari port 3001'));
         echo "<div class=\x27card\x27 style=\x27border-left:4px solid #e74c3c;background:#fef2f2;color:#991b1b\x27><b>Gagal:</b> $em</div>";
     }
 }
