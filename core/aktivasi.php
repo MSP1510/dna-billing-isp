@@ -2,7 +2,7 @@
 $mid_raw = @file_get_contents('/etc/machine-id') ?: php_uname('n');
 $hwid = 'DNA-' . strtoupper(implode('-', str_split(substr(hash('sha256', trim($mid_raw)), 0, 12), 4)));
 $valid_key = strtoupper(implode('-', str_split(substr(hash_hmac('sha256', $hwid, 'MSP_NET_DNA_BILLING_2026_LOCK'), 0, 16), 4)));
-$lic_file = '/etc/dna_license.key';
+$lic_file = '/var/www/html/core/.dna_license.key';
 $saved_key = trim((string)@file_get_contents($lic_file));
 
 if ($saved_key !== $valid_key) {

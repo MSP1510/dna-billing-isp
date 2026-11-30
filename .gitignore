@@ -1,3 +1,4 @@
 uploads/*
 !uploads/.gitkeep
 core/active_url.txt
+core/.dna_license.key
