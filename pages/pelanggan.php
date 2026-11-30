@@ -34,7 +34,6 @@ function sinkronMikrotik($conn, $api, $p, $pk, $mode = 'aktif') {
             }
             $use_prof = ($found_prof !== '') ? $found_prof : $prof_target;
 
-            // Cari .id pada /ppp/secret/print secara akurat
             $secs = $api->comm('/ppp/secret/print');
             $secs[] = '!re';
             $cur_id = ''; $cur_name = ''; $sid = '';
@@ -49,7 +48,6 @@ function sinkronMikrotik($conn, $api, $p, $pk, $mode = 'aktif') {
                 $api->comm('/ppp/secret/set', ['.id' => $sid, 'profile' => $use_prof]);
             }
 
-            // Cari & putus koneksi aktif di /ppp/active/print
             $acts = $api->comm('/ppp/active/print');
             $acts[] = '!re';
             $aid = ''; $aname = '';
@@ -84,6 +82,7 @@ function sinkronMikrotik($conn, $api, $p, $pk, $mode = 'aktif') {
         $api->disconnect();
     }
 }
+
 
 if (isset($_POST['add_pel'])) {
     $rid = (int)$_POST['nas']; $oid = (int)$_POST['odp']; $pid_pkt = (int)$_POST['p'];
