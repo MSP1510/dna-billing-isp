@@ -39,7 +39,7 @@ class RouterosAPI {
         $this->write($com, !$arr);
         $i = 0;
         foreach ($arr as $k => $v) {
-            $el = ($k == '?') ? "$k$v" : "=$k=$v";
+            $el = ($k[0] === '?') ? "$k=$v" : "=$k=$v";
             $this->write($el, (++$i == $count));
         }
         return $this->read(false);
