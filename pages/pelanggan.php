@@ -129,6 +129,18 @@ if (isset($_GET['act']) && isset($_GET['id'])) {
     if ($act == 'isolir') {
         mysqli_query($conn,"UPDATE pelanggan SET status='isolir' WHERE id=$id");
         sinkronMikrotik($conn, $api, $p, $pk, 'isolir');
+        if (!empty($p['no_wa'])) {
+            $t_iso = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM tagihan WHERE pelanggan_id=$id AND status='belum_bayar' ORDER BY id DESC LIMIT 1"));
+            $nom_iso = number_format((float)($t_iso['jumlah'] ?? ($pk['harga'] ?? 0)));
+            $inv_iso = $t_iso['no_invoice'] ?? ('INV-' . ($p['kode_pel'] ?: $id));
+            $psn_iso = "⚠️ *PEMBERITAHUAN ISOLIR LAYANAN INTERNET*\n"
+                     . "Yth. Bpk/Ibu *{$p['nama']}* (ID: *" . ($p['kode_pel'] ?: $id) . "*),\n\n"
+                     . "Layanan internet Wi-Fi Anda saat ini *TERISOLIR SEMENTARA* karena keterlambatan pembayaran tagihan (No: *{$inv_iso}* sebesar *Rp {$nom_iso}*).\n\n"
+                     . "Silakan lakukan pembayaran agar layanan internet Anda langsung aktif kembali secara otomatis.\n"
+                     . "Cek detail tagihan & QRIS di:\n{portal_url}/cek_tagihan.php?q=" . urlencode($p['kode_pel'] ?: $p['nama']) . "\n\n"
+                     . "Terima kasih.\n*D.N.A_NETWORK by MSP_NET*";
+            kirimWA($conn, $p['no_wa'], $psn_iso, $cfg['url_qris'] ?? '');
+        }
     } elseif ($act == 'buka_isolir') {
             mysqli_query($conn,"UPDATE pelanggan SET status='aktif' WHERE id=$id");
             mysqli_query($conn,"UPDATE tagihan SET status='lunas', tgl_bayar=NOW() WHERE pelanggan_id=$id AND status='belum_bayar'");
