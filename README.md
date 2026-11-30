@@ -16,3 +16,12 @@ rm -rf /var/www/html/* && git clone https://github.com /var/www/html /var/www/ht
 ```
 
 Setelah selesai, buka `http://IP-STB-ANDA` di browser, tambahkan router pada menu **Router / NAS**, dan tautkan WhatsApp pada menu **Tool Sistem**.
+
+## Mengganti Nama Usaha / Brand Wi-Fi (Tanpa Mengubah Copyright Pengembang)
+Pengguna dapat mengganti nama tampilan aplikasi sesuai nama usaha Wi-Fi masing-masing melalui terminal SSH STB dengan menjalankan perintah berikut (ganti `NAMA_WIFI_ANDA` sesuai nama usaha Anda):
+
+```bash
+cd /var/www/html && grep -rl "D\.N\.A_Billing" index.php login.php cek_tagihan.php pages/ | xargs sed -i 's/D\.N\.A_Billing/NAMA_WIFI_ANDA/g'
+```
+
+> **Catatan:** Perintah di atas hanya menyesuaikan judul tampilan aplikasi dan tidak mengubah struktur sistem inti maupun hak cipta pengembang (**D.N.A_NETWORK by MSP_NET**).
