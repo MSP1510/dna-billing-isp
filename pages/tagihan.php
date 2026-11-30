@@ -44,6 +44,7 @@ if (isset($_POST['bayar_lunas'])) {
     $t = mysqli_fetch_assoc(mysqli_query($conn, "SELECT t.*, p.nama, p.no_wa, p.kode_pel, p.jatuh_tempo FROM tagihan t JOIN pelanggan p ON t.pelanggan_id=p.id WHERE t.id=$id_t"));
     if ($t && $t['status'] !== 'lunas') {
         mysqli_query($conn, "UPDATE tagihan SET status='lunas', metode_bayar='$mtd', tgl_bayar='$tgl', admin_name='$adm' WHERE id=$id_t");
+    mysqli_query($conn, "UPDATE pelanggan p JOIN tagihan t ON p.id=t.pelanggan_id SET p.status='aktif', p.tgl_perpanjang=NOW(), p.jatuh_tempo=IF(p.jatuh_tempo IS NOT NULL AND p.jatuh_tempo != '0000-00-00', DATE_ADD(GREATEST(p.jatuh_tempo, CURDATE()), INTERVAL 1 MONTH), DATE_ADD(CURDATE(), INTERVAL 1 MONTH)) WHERE t.id=$id_t");
         $ket_kas = mysqli_real_escape_string($conn, "Pembayaran Invoice {$t['no_invoice']} ({$t['nama']})");
         mysqli_query($conn, "INSERT INTO keuangan (tipe, kategori, jumlah, keterangan, tanggal) VALUES ('masuk', 'Tagihan Internet', '{$t['jumlah']}', '$ket_kas', '".date('Y-m-d')."')");
         if (isset($_POST['kirim_struk']) && !empty($t['no_wa'])) {
