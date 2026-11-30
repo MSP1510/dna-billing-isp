@@ -142,7 +142,7 @@ if (isset($_GET['act']) && isset($_GET['id'])) {
             kirimWA($conn, $p['no_wa'], $psn_iso, $cfg['url_qris'] ?? '');
         }
     } elseif ($act == 'buka_isolir') {
-            mysqli_query($conn,"UPDATE pelanggan SET status='aktif' WHERE id=$id");
+            mysqli_query($conn,"UPDATE pelanggan SET status='aktif', tgl_perpanjang=NOW(), jatuh_tempo=IF(jatuh_tempo IS NOT NULL AND jatuh_tempo != '0000-00-00', DATE_ADD(GREATEST(jatuh_tempo, CURDATE()), INTERVAL 1 MONTH), DATE_ADD(CURDATE(), INTERVAL 1 MONTH)) WHERE id=$id");
             mysqli_query($conn,"UPDATE tagihan SET status='lunas', tgl_bayar=NOW() WHERE pelanggan_id=$id AND status='belum_bayar'");
             sinkronMikrotik($conn, $api, $p, $pk, 'aktif');
             require_once __DIR__ . '/../cetak_invoice_pdf.php';
