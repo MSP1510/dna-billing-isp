@@ -7,26 +7,57 @@ $f_rid = isset($_GET['rid']) ? (int)$_GET['rid'] : 0; include_once __DIR__.'/pak
 if(isset($_GET["sync_mt"]) && $f_rid>0){ $rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=$f_rid")); if($rt && class_exists("RouterosAPI")){ $api=new RouterosAPI(); $api->timeout=2; if($api->connect($rt["ip_address"],$rt["username"],$rt["password"],$rt["port"])){ $qg=mysqli_query($conn,"SELECT id FROM grup_profil WHERE router_id=$f_rid LIMIT 1"); $gid=(mysqli_num_rows($qg)>0)?(int)mysqli_fetch_assoc($qg)["id"]:0; if($gid==0){ mysqli_query($conn,"INSERT INTO grup_profil (nama_grup,router_id) VALUES (\"".mysqli_real_escape_string($conn,$rt["nama_nas"])."\",$f_rid)"); $gid=(int)mysqli_insert_id($conn); } foreach(["PPP"=>"/ppp/profile/print","HOTSPOT"=>"/ip/hotspot/user/profile/print"] as $tp=>$cmd){ $cur=[]; foreach($api->comm($cmd) as $l){ if($l!=="!re"){ $nm=$cur["name"]??""; if($nm!=="" && !in_array($nm,["default","default-encryption"])){ $rl=mysqli_real_escape_string($conn,$cur["rate-limit"]??""); $sh=(int)($cur["shared-users"]??1); $sn=mysqli_real_escape_string($conn,$nm); $chk=mysqli_query($conn,"SELECT p.id FROM paket p JOIN grup_profil g ON p.grup_id=g.id WHERE p.nama_paket=\"$sn\" AND p.tipe=\"$tp\" AND (g.router_id=$f_rid OR g.router_id IS NULL)"); if(mysqli_num_rows($chk)==0) mysqli_query($conn,"INSERT INTO paket (nama_paket,tipe,bw_id,grup_id,harga_modal,harga,masa_aktif,kuota,shared_users,profile_mikrotik) VALUES (\"$sn\",\"$tp\",0,$gid,0,0,\"30d\",\"Unlimited\",$sh,\"$rl\")"); } $cur=[]; } elseif(strpos($l,"=")===0){ $p=explode("=",substr($l,1),2); if(count($p)==2)$cur[$p]=$p; } } } $api->disconnect(); } } $sb=$_GET["sub"]??"bw"; echo "<script>location.href=\"?page=paket&sub=$sb&rid=$f_rid&synced=1\";</script>"; exit; }
 
 $sub = $_GET['sub'] ?? 'bw';
-if(isset($_GET['sync_mt']) && $f_rid>0){
-  $rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=$f_rid"));
-  if($rt && class_exists('RouterosAPI')){
-    $api=new RouterosAPI(); $api->timeout=2;
-    if($api->connect($rt['ip_address'],$rt['username'],$rt['password'],$rt['port'])){
-      $qg=mysqli_query($conn,"SELECT id FROM grup_profil WHERE router_id=$f_rid LIMIT 1");
-      if(mysqli_num_rows($qg)>0){ $gid=(int)mysqli_fetch_assoc($qg)['id']; } else { mysqli_query($conn,"INSERT INTO grup_profil (nama_grup,router_id) VALUES ('".mysqli_real_escape_string($conn,$rt['nama_nas'])."',$f_rid)"); $gid=(int)mysqli_insert_id($conn); }
-      foreach(['PPP'=>'/ppp/profile/print','HOTSPOT'=>'/ip/hotspot/user/profile/print'] as $tp=>$cmd){
-        $cur=[]; foreach($api->comm($cmd) as $l){
-          if($l!=='!re'){ $nm=$cur['name']??''; if($nm!=='' && !in_array($nm,['default','default-encryption'])){
-            $rl=mysqli_real_escape_string($conn,$cur['rate-limit']??''); $sh=(int)($cur['shared-users']??1); $sn=mysqli_real_escape_string($conn,$nm);
-            $chk=mysqli_query($conn,"SELECT p.id FROM paket p JOIN grup_profil g ON p.grup_id=g.id WHERE p.nama_paket='$sn' AND p.tipe='$tp' AND (g.router_id=$f_rid OR g.router_id IS NULL)");
-            if(mysqli_num_rows($chk)==0){ mysqli_query($conn,"INSERT INTO paket (nama_paket,tipe,bw_id,grup_id,harga_modal,harga,masa_aktif,kuota,shared_users,profile_mikrotik) VALUES ('$sn','$tp',0,$gid,0,0,'30d','Unlimited',$sh,'$rl')"); }
-          } $cur=[]; } elseif(strpos($l,'=')===0){ $p=explode('=',substr($l,1),2); if(count($p)==2)$cur[$p[0]]=$p[1]; }
+if (isset($_GET['sync_mt']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['del_bw']) && !isset($_GET['del_grp']) && !isset($_GET['del_pkt']))) {
+    $q_rts = ($f_rid > 0) ? mysqli_query($conn, "SELECT * FROM routers WHERE id=$f_rid") : mysqli_query($conn, "SELECT * FROM routers ORDER BY id ASC");
+    if ($q_rts && class_exists('RouterosAPI')) {
+        while ($rt = mysqli_fetch_assoc($q_rts)) {
+            $api = new RouterosAPI();
+            $api->timeout = 2;
+            if ($api->connect($rt['ip_address'], $rt['username'], $rt['password'], (int)($rt['port'] ?: 8728))) {
+                $rid_cur = (int)$rt['id'];
+                $qg = mysqli_query($conn, "SELECT id FROM grup_profil WHERE router_id=$rid_cur LIMIT 1");
+                if ($qg && mysqli_num_rows($qg) > 0) {
+                    $gid = (int)mysqli_fetch_assoc($qg)['id'];
+                } else {
+                    $nnas = mysqli_real_escape_string($conn, $rt['nama_nas'] ?? 'Router #'.$rid_cur);
+                    mysqli_query($conn, "INSERT INTO grup_profil (nama_grup,tipe,router_id) VALUES ('$nnas','PPP',$rid_cur)");
+                    $gid = (int)mysqli_insert_id($conn);
+                }
+                foreach (['PPP' => '/ppp/profile/print', 'HOTSPOT' => '/ip/hotspot/user/profile/print'] as $tp => $cmd) {
+                    $cur = [];
+                    $rows = $api->comm($cmd);
+                    $rows[] = '!re';
+                    foreach ($rows as $l) {
+                        if ($l === '!re') {
+                            $nm = trim($cur['name'] ?? '');
+                            if ($nm !== '' && !in_array(strtolower($nm), ['default','default-encryption'])) {
+                                $snm = mysqli_real_escape_string($conn, $nm);
+                                $srl = mysqli_real_escape_string($conn, $cur['rate-limit'] ?? '');
+                                $su  = (int)($cur['shared-users'] ?? 1);
+                                $chk = mysqli_query($conn, "SELECT p.id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.nama_paket='$snm' AND p.tipe='$tp' AND (g.router_id=$rid_cur OR g.router_id IS NULL)");
+                                if ($chk && mysqli_num_rows($chk) == 0) {
+                                    mysqli_query($conn, "INSERT INTO paket (nama_paket,tipe,bw_id,grup_id,harga_modal,harga,masa_aktif,kuota,shared_users,profile_mikrotik) VALUES ('$snm','$tp',0,$gid,0,0,'30d','Unlimited',$su,'$srl')");
+                                } elseif ($chk && $srl !== '') {
+                                    $pid_ex = (int)mysqli_fetch_assoc($chk)['id'];
+                                    mysqli_query($conn, "UPDATE paket SET profile_mikrotik='$srl' WHERE id=$pid_ex AND (profile_mikrotik IS NULL OR profile_mikrotik='')");
+                                }
+                            }
+                            $cur = [];
+                        } elseif (strpos($l, '=') === 0) {
+                            $p = strpos($l, '=', 1);
+                            if ($p !== false) $cur[substr($l, 1, $p - 1)] = substr($l, $p + 1);
+                        }
+                    }
+                }
+                $api->disconnect();
+            }
         }
-      } $api->disconnect();
     }
-  } echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&synced=1';</script>"; exit;
+    if (isset($_GET['sync_mt'])) {
+        echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&synced=1';</script>"; exit;
+    }
 }
- cekAkses(['owner','admin']);
+cekAkses(['owner','admin']);
 $sub = $_GET['sub'] ?? 'ppp';
 
 function formatRate($bw) {
