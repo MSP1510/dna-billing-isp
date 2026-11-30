@@ -17,7 +17,7 @@ fi
 echo ""
 echo "Pilih jenis Tunnel:"
 echo "1) Link Cepat Gratis (Otomatis tanpa akun Cloudflare, cocok untuk tes/akses cepat)"
-echo "2) Domain Sendiri / Permanen (Memakai Token Cloudflare Zero Trust Anda)"
+echo "2) Subdomain Tunnel Permanen (Sewa dari Pengembang WA 0895-6307-20504 / Domain Sendiri)"
 read -p "Masukkan pilihan [1/2]: " PIL
 
 if [ "$PIL" = "2" ]; then

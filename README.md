@@ -43,3 +43,15 @@ bash /var/www/html/tunnel.sh
 > - Tunnel berjalan **24 jam** di latar belakang (`dna-tunnel.service`), namun alamat URL `trycloudflare.com` akan berubah setiap kali STB mati lampu/reboot.
 > - Untuk melihat URL terbaru setelah STB reboot, jalankan: `journalctl -u dna-tunnel.service | grep trycloudflare | tail -n 1`
 > - Untuk link permanen yang tidak pernah berubah meskipun STB mati lampu, gunakan **Pilihan 2 (Cloudflare Zero Trust)**.
+
+## 🌐 Layanan Sewa Subdomain Tunnel Permanen (24 Jam Nonstop)
+Tidak ingin repot membeli domain sendiri atau pusing dengan link gratis yang berubah-ubah saat STB mati lampu? Pengembang (**D.N.A_NETWORK by MSP_NET**) menyediakan **Subdomain Tunnel Permanen (HTTPS/SSL Aktif)** siap pakai:
+
+| Paket Sewa | Fitur & Keuntungan | Harga |
+| :--- | :--- | :--- |
+| **Paket Bulanan** | Subdomain custom (`nama-wifi-anda.domain-kami`), SSL/HTTPS otomatis, aktif 24 jam, anti berubah saat mati lampu | **Rp 25.000 / bulan** |
+| **Paket Tahunan** | Subdomain custom (`nama-wifi-anda.domain-kami`), SSL/HTTPS otomatis, aktif 24 jam, prioritas support | **Rp 200.000 / tahun** *(Hemat Rp 100.000)* |
+
+**Cara Order & Pemasangan:**
+1. Hubungi WhatsApp Pengembang: **[0895-6307-20504](https://wa.me)** dengan menyebutkan nama subdomain yang diinginkan.
+2. Setelah menerima **Token Tunnel**, jalankan `bash /var/www/html/tunnel.sh` di terminal STB Anda -> pilih **2** -> tempelkan Token tersebut.
