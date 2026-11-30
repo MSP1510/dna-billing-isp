@@ -34,7 +34,7 @@ function formatRate($bw) {
     return "{$bw['up_max']}/{$bw['dl_max']} 0/0 0/0 0/0 8 {$bw['up_min']}/{$bw['dl_min']}";
 }
 ?>
-<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="font-size:13px;color:#0f172a;">Filter Router MikroTik</b><select onchange="location.href='?page=paket&rid=$f_rid&sub=<?= $sub ?>&rid='+this.value" style="padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;font-size:13px;background:#fff;color:#0f172a;"><option value="0">Semua Router (Total Gabungan)</option><?php $qr_p=mysqli_query($conn,"SELECT id,nama_nas FROM routers ORDER BY id ASC");while($rp=mysqli_fetch_assoc($qr_p)){$sl=($f_rid==(int)$rp["id"])?"selected":"";echo "<option value='{$rp['id']}' $sl>MikroTik: ".htmlspecialchars($rp["nama_nas"])."</option>";}?></select></div><?php if($f_rid>0): ?><a href="?page=paket&rid=<?= $f_rid ?>&sub=<?= $sub ?>&rid=<?= $f_rid ?>&sync_mt=1" class="btn btn-g" style="padding:8px 12px;font-size:12px;">Sync Profil dari MikroTik</a><?php endif; ?></div><?php if(isset($_GET["synced"])): ?><div class="card" style="background:#ecfdf5;border-left:5px solid #10b981;color:#065f46;font-size:12px;margin-bottom:12px;"><b>Sinkronisasi Berhasil:</b> Daftar paket PPPoE & Hotspot berhasil ditarik dari MikroTik!</div><?php endif; ?>
+<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="font-size:13px;color:#0f172a;">Filter Router MikroTik</b><select onchange="location.href='?page=paket&rid=$f_rid&sub=<?= $sub ?>&rid='+this.value" style="padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;font-size:13px;background:#fff;color:#0f172a;"><option value="0">Semua Router (Total Gabungan)</option><?php $qr_p=mysqli_query($conn,"SELECT id,nama_nas FROM routers ORDER BY id ASC");while($rp=mysqli_fetch_assoc($qr_p)){$sl=($f_rid==(int)$rp["id"])?"selected":"";echo "<option value='{$rp['id']}' $sl>MikroTik: ".htmlspecialchars($rp["nama_nas"])."</option>";}?></select></div><a href="?page=paket&rid=<?= $f_rid ?>&sub=<?= $sub ?>&rid=<?= $f_rid ?>&sync_mt=1" class="btn btn-g" style="padding:8px 12px;font-size:12px;">Sync Profil dari MikroTik</a></div><?php if(isset($_GET["synced"])): ?><div class="card" style="background:#ecfdf5;border-left:5px solid #10b981;color:#065f46;font-size:12px;margin-bottom:12px;"><b>Sinkronisasi Berhasil:</b> Daftar paket PPPoE & Hotspot berhasil ditarik dari MikroTik!</div><?php endif; ?>
 <div class="card" style="padding:12px;margin-bottom:14px">
   <div style="display:flex;gap:6px;flex-wrap:wrap">
     <a href="?page=paket&rid=<?= $f_rid ?>&sub=bw" class="btn <?= $sub=='bw'?'btn-g':'' ?>">1. Bandwidth (Up To)</a>
@@ -132,10 +132,10 @@ $ep = isset($_GET['edit_pkt']) ? mysqli_fetch_assoc(mysqli_query($conn,"SELECT *
   <form method="POST" style="margin-top:10px">
     <input type="hidden" name="id" value="<?= $ep['id']??'' ?>">
     <input name="np" value="<?= $ep['nama_paket']??'' ?>" placeholder="<?= $tipe_pkt=='PPP'?'Nama Paket (INT-PRM-50Mbps)':'Nama Voucher (VC-4JAM)' ?>" required>
-    <select name="bwid" required><option value="">-- Pilih Bandwidth --</option>
+    <select name="bwid" required style="max-width:100%;width:100%;box-sizing:border-box"><option value="">-- Pilih Bandwidth --</option>
       <?php $qb=mysqli_query($conn,"SELECT * FROM bandwidth"); while($b=mysqli_fetch_assoc($qb)) echo "<option value='$b[id]' ".(($ep['bw_id']??0)==$b['id']?'selected':'').">$b[nama_bw] ($b[up_max]/$b[dl_max])</option>"; ?>
     </select>
-    <select name="grid"><option value="0">-- Pilih Grup / Pool --</option>
+    <select name="grid" style="max-width:100%;width:100%;box-sizing:border-box"><option value="0">-- Pilih Grup / Pool --</option>
       <?php $qg=mysqli_query($conn,"SELECT * FROM grup_profil ".($f_rid>0?"WHERE router_id=$f_rid":"").""); while($g=mysqli_fetch_assoc($qg)) echo "<option value='$g[id]' ".(($ep['grup_id']??0)==$g['id']?'selected':'').">$g[nama_grup]</option>"; ?>
     </select><br>
     <input name="hm" type="number" value="<?= $ep['harga_modal']??'' ?>" placeholder="Harga Modal (Rp)" required>
