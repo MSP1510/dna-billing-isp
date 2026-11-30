@@ -48,23 +48,21 @@ async function startWA() {
 }
 startWA();
 
-app.post(\x27/pair-code\x27, async (req, res) => {
+app.post('/pair-code', async (req, res) => {
     const { api_key, phone } = req.body || {};
-    if (api_key !== \x27dna-secret-key\x27) return res.status(403).json({ status: false, msg: \x27API Key salah\x27 });
-    const num = String(phone || \x27\x27).replace(/\D/g, \x27\x27);
-    if (!num) return res.json({ status: false, msg: \x27Nomor WA kosong\x27 });
+    if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
+    const num = String(phone || '').replace(/\D/g, '');
+    if (!num) return res.json({ status: false, msg: 'Nomor WA kosong' });
     try {
-        if (!sock) return res.json({ status: false, msg: \x27Gateway belum siap\x27 });
+        if (!sock) return res.json({ status: false, msg: 'Gateway belum siap' });
         const code = await sock.requestPairingCode(num);
-        const fmt = code.match(/.{1,4}/g)?.join(\x27-\x27) || code;
-        saveState(\x27Kode Pairing: \x27 + fmt, \x27\x27);
+        const fmt = code.match(/.{1,4}/g)?.join('-') || code;
+        saveState('Kode Pairing: ' + fmt, '');
         res.json({ status: true, code: fmt });
-    } catch (e) {
-        res.json({ status: false, msg: e.message });
-    }
+    } catch (e) { res.json({ status: false, msg: e.message }); }
 });
 
-app.post(\x27/logout\x27, async (req, res) => {
+app.post('/logout', async (req, res) => {
     if ((req.body?.api_key) !== 'dna-secret-key') return res.status(403).json({ status: false });
     try { if (sock) await sock.logout().catch(() => {}); } catch (e) {}
     try { if (sock?.ws) sock.ws.close(); } catch (e) {}
