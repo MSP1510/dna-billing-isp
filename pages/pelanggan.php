@@ -8,26 +8,51 @@ echo "<div style=margin-bottom:10px><a href=?page=pelanggan&sync_mt=1 class=btn>
 $sub_p = $_GET['sub'] ?? 'all';
 
 function sinkronMikrotik($conn, $api, $p, $pk, $mode = 'aktif') {
-    $rt = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM routers WHERE id=".(int)$p['router_id']));
-    $prof = ($mode == 'isolir') ? 'ISOLIR' : ($pk['nama_paket'] ?? 'default');
+    $rid_q = (int)($p['router_id'] ?? 0);
+    $rt = ($rid_q > 0)
+        ? mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM routers WHERE id=$rid_q"))
+        : mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM routers ORDER BY id ASC LIMIT 1"));
+    $prof_target = ($mode == 'isolir') ? 'ISOLIR' : ($pk['nama_paket'] ?? 'default');
     $rate = ($mode == 'isolir') ? '1k/1k' : ($pk['profile_mikrotik'] ?? '');
-    if ($p['tipe_layanan']=='pppoe' && function_exists('syncRadiusUser')) {
-        syncRadiusUser($conn, $p['pppoe_user'], '123456', $rate);
+    $u_ppp = trim((string)($p['pppoe_user'] ?? ''));
+    if (($p['tipe_layanan'] ?? '') == 'pppoe' && $u_ppp !== '' && function_exists('syncRadiusUser')) {
+        syncRadiusUser($conn, $u_ppp, '123456', $rate);
     }
-    if ($rt && $api->connect($rt['ip_address'], $rt['username'], $rt['password'], $rt['port'])) {
-        if ($p['tipe_layanan'] == 'pppoe' && !empty($p['pppoe_user'])) {
-            $sec = $api->comm('/ppp/secret/print', ['?name' => $p['pppoe_user']]);
-            $sid = ''; foreach($sec as $l) { if(strpos($l,'=.id=')===0) $sid = substr($l,5); }
-            if ($sid) $api->comm('/ppp/secret/set', ['.id'=>$sid, 'profile'=>$prof]);
-            else $api->comm('/ppp/secret/add', ['name'=>$p['pppoe_user'], 'password'=>'123456', 'service'=>'pppoe', 'profile'=>$prof]);
-            $act = $api->comm('/ppp/active/print', ['?name' => $p['pppoe_user']]);
-            foreach($act as $l) { if(strpos($l,'=.id=')===0) $api->comm('/ppp/active/remove', ['.id'=>substr($l,5)]); }
-        } elseif ($p['tipe_layanan'] == 'static' && !empty($p['ip_static'])) {
+    if ($rt && $api->connect($rt['ip_address'], $rt['username'], $rt['password'], (int)($rt['port'] ?: 8728))) {
+        if (($p['tipe_layanan'] ?? '') == 'pppoe' && $u_ppp !== '') {
+            // Cek daftar /ppp/profile di MikroTik agar profil ISOLIR pasti ada
+            $profs = $api->comm('/ppp/profile/print');
+            $found_prof = '';
+            foreach ($profs as $pl) {
+                if (strpos($pl, '=name=') === 0) {
+                    $pn = trim(substr($pl, 6));
+                    if (strcasecmp($pn, $prof_target) === 0) { $found_prof = $pn; break; }
+                }
+            }
+            if ($found_prof === '' && $mode == 'isolir') {
+                $api->comm('/ppp/profile/add', ['name' => 'ISOLIR', 'rate-limit' => '1k/1k', 'address-list' => 'ISOLIR', 'comment' => 'Auto Isolir DNA Billing']);
+                $found_prof = 'ISOLIR';
+            }
+            $use_prof = ($found_prof !== '') ? $found_prof : $prof_target;
+
+            // Update PPP Secret di Winbox
+            $sec = $api->comm('/ppp/secret/print', ['?name' => $u_ppp]);
+            $sid = ''; foreach($sec as $l) { if(strpos($l, '=.id=')===0) $sid = substr($l,5); }
+            if ($sid !== '') {
+                $api->comm('/ppp/secret/set', ['.id' => $sid, 'profile' => $use_prof]);
+            }
+
+            // Putus koneksi aktif PPPoE di Winbox agar langsung dial ulang & terisolir
+            $act = $api->comm('/ppp/active/print', ['?name' => $u_ppp]);
+            foreach($act as $l) { if(strpos($l, '=.id=')===0) $api->comm('/ppp/active/remove', ['.id' => substr($l,5)]); }
+        } elseif (($p['tipe_layanan'] ?? '') == 'static' && !empty($p['ip_static'])) {
+            $al = $api->comm('/ip/firewall/address-list/print', ['?address'=>$p['ip_static'], '?list'=>'ISOLIR']);
             if ($mode == 'isolir') {
-                $api->comm('/ip/firewall/address-list/add', ['list'=>'ISOLIR', 'address'=>$p['ip_static'], 'comment'=>$p['nama']]);
+                if (empty($al) || count($al) <= 1) {
+                    $api->comm('/ip/firewall/address-list/add', ['list'=>'ISOLIR', 'address'=>$p['ip_static'], 'comment'=>$p['nama']]);
+                }
             } else {
-                $al = $api->comm('/ip/firewall/address-list/print', ['?address'=>$p['ip_static'], '?list'=>'ISOLIR']);
-                foreach($al as $l) { if(strpos($l,'=.id=')===0) $api->comm('/ip/firewall/address-list/remove', ['.id'=>substr($l,5)]); }
+                foreach($al as $l) { if(strpos($l, '=.id=')===0) $api->comm('/ip/firewall/address-list/remove', ['.id'=>substr($l,5)]); }
             }
         }
         $api->disconnect();
