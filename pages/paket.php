@@ -76,7 +76,7 @@ if (isset($_GET['sync_mt']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($
         }
     }
     if (isset($_GET['sync_mt'])) {
-        echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&synced=1';</script>"; exit;
+        echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit;
     }
 }
 cekAkses(['owner','admin']);
@@ -103,9 +103,9 @@ if (isset($_POST['save_bw'])) {
     } else {
         mysqli_query($conn,"INSERT INTO bandwidth (nama_bw,up_min,up_max,dl_min,dl_max) VALUES ('$_POST[nb]','$_POST[umin]','$_POST[umax]','$_POST[dmin]','$_POST[dmax]')");
     }
-    echo "<script>location.href='?page=paket&rid=$f_rid&sub=bw';</script>"; exit;
+    echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit;
 }
-if (isset($_GET['del_bw'])) { mysqli_query($conn,"DELETE FROM bandwidth WHERE id=".(int)$_GET['del_bw']); echo "<script>location.href='?page=paket&rid=$f_rid&sub=bw';</script>"; exit; }
+if (isset($_GET['del_bw'])) { mysqli_query($conn,"DELETE FROM bandwidth WHERE id=".(int)$_GET['del_bw']); echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit; }
 $eb = isset($_GET['edit_bw']) ? mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM bandwidth WHERE id=".(int)$_GET['edit_bw'])) : null;
 ?>
 <?php if(isset($_GET['saved'])): ?><div class="card" style="border-left:4px solid #27ae60;background:#ecfdf5;color:#065f46;font-weight:700">✅ Perubahan profil paket berhasil disimpan!</div><?php endif; ?>
@@ -136,9 +136,9 @@ if (isset($_POST['save_grp'])) {
         $api->comm('/ip/pool/add',['name'=>$_POST['ng'],'ranges'=>"$_POST[ip1]-$_POST[ip2]"]);
         $api->disconnect();
     }
-    echo "<script>location.href='?page=paket&rid=$f_rid&sub=grup';</script>"; exit;
+    echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit;
 }
-if (isset($_GET['del_grp'])) { mysqli_query($conn,"DELETE FROM grup_profil WHERE id=".(int)$_GET['del_grp']); echo "<script>location.href='?page=paket&rid=$f_rid&sub=grup';</script>"; exit; }
+if (isset($_GET['del_grp'])) { mysqli_query($conn,"DELETE FROM grup_profil WHERE id=".(int)$_GET['del_grp']); echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit; }
 ?>
 <?php if(isset($_GET['saved'])): ?><div class="card" style="border-left:4px solid #27ae60;background:#ecfdf5;color:#065f46;font-weight:700">✅ Perubahan profil paket berhasil disimpan!</div><?php endif; ?>
 <div class="card">
@@ -177,9 +177,9 @@ if (isset($_POST['save_pkt'])) {
             $api->disconnect();
         }
     }
-    echo "<script>location.href='?page=paket&rid=$f_rid&sub=$sub';</script>"; exit;
+    echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit;
 }
-if (isset($_GET['del_pkt'])) { $dp=mysqli_fetch_assoc(mysqli_query($conn,"SELECT p.nama_paket,p.tipe,g.router_id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.id=".(int)$_GET['del_pkt'])); if($dp&&$dp['router_id']>0&&$rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=".(int)$dp['router_id'])))pushPktMt($api,$rt,strtoupper($dp['tipe']),$dp['nama_paket'],1,'','','',true); $dp=mysqli_fetch_assoc(mysqli_query($conn,"SELECT p.nama_paket,p.tipe,g.router_id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.id=".(int)$_GET['del_pkt'])); if($dp && $dp['router_id']>0 && $rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=".(int)$dp['router_id']))){ $api->timeout=2; if($api->connect($rt['ip_address'],$rt['username'],$rt['password'],$rt['port'])){ $bs=(strtoupper($dp['tipe'])=='PPP')?'/ppp/profile':'/ip/hotspot/user/profile'; $ex=$api->comm($bs.'/print',['?name'=>$dp['nama_paket']]); foreach($ex as $xl){ if(strpos($xl,'=.id=')===0) $api->comm($bs.'/remove',['.id'=>substr($xl,5)]); } $api->disconnect(); } } mysqli_query($conn,"DELETE FROM paket WHERE id=".(int)$_GET['del_pkt']); echo "<script>location.href='?page=paket&rid=$f_rid&sub=$sub';</script>"; exit; }
+if (isset($_GET['del_pkt'])) { $dp=mysqli_fetch_assoc(mysqli_query($conn,"SELECT p.nama_paket,p.tipe,g.router_id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.id=".(int)$_GET['del_pkt'])); if($dp&&$dp['router_id']>0&&$rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=".(int)$dp['router_id'])))pushPktMt($api,$rt,strtoupper($dp['tipe']),$dp['nama_paket'],1,'','','',true); $dp=mysqli_fetch_assoc(mysqli_query($conn,"SELECT p.nama_paket,p.tipe,g.router_id FROM paket p LEFT JOIN grup_profil g ON p.grup_id=g.id WHERE p.id=".(int)$_GET['del_pkt'])); if($dp && $dp['router_id']>0 && $rt=mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM routers WHERE id=".(int)$dp['router_id']))){ $api->timeout=2; if($api->connect($rt['ip_address'],$rt['username'],$rt['password'],$rt['port'])){ $bs=(strtoupper($dp['tipe'])=='PPP')?'/ppp/profile':'/ip/hotspot/user/profile'; $ex=$api->comm($bs.'/print',['?name'=>$dp['nama_paket']]); foreach($ex as $xl){ if(strpos($xl,'=.id=')===0) $api->comm($bs.'/remove',['.id'=>substr($xl,5)]); } $api->disconnect(); } } mysqli_query($conn,"DELETE FROM paket WHERE id=".(int)$_GET['del_pkt']); echo "<script>location.href='?page=paket&sub=$sub&rid=$f_rid&saved=1';</script>"; exit; }
 $ep = isset($_GET['edit_pkt']) ? mysqli_fetch_assoc(mysqli_query($conn,"SELECT * FROM paket WHERE id=".(int)$_GET['edit_pkt'])) : null;
 ?>
 <?php if(isset($_GET['saved'])): ?><div class="card" style="border-left:4px solid #27ae60;background:#ecfdf5;color:#065f46;font-weight:700">✅ Perubahan profil paket berhasil disimpan!</div><?php endif; ?>
