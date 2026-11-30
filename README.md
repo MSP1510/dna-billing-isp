@@ -25,3 +25,6 @@ cd /var/www/html && grep -rl "D\.N\.A_Billing" index.php login.php cek_tagihan.p
 ```
 
 > **Catatan:** Perintah di atas hanya menyesuaikan judul tampilan aplikasi dan tidak mengubah struktur sistem inti maupun hak cipta pengembang (**D.N.A_NETWORK by MSP_NET**).
+
+## Aktivasi Lisensi Perangkat
+Setelah instalasi selesai, buka `http://IP-STB-ANDA` di browser. Aplikasi akan menampilkan **Hardware ID** unik perangkat Anda. Kirimkan Hardware ID tersebut kepada pengembang (**D.N.A_NETWORK by MSP_NET**) untuk memperoleh **Kode Aktivasi** dan membuat akun Owner pertama kali.

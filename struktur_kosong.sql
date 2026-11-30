@@ -654,7 +654,6 @@ CREATE TABLE `wa_jadwal` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES
 (1,'Mang Piyan','owner','1510','owner','aktif','dashboard,session,router,odp,paket,pelanggan,tagihan,keuangan,aset,voucher,tiket,neighbor');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;

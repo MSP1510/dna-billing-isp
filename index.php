@@ -1,5 +1,6 @@
 <?php
 require 'core/config.php';
+require_once 'core/aktivasi.php';
 require 'core/wa_gateway.php';
 require 'core/mikrotik.php';
 if (file_exists('core/radius_sync.php')) require 'core/radius_sync.php';
