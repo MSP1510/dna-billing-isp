@@ -27,7 +27,7 @@ cd /var/www/html && grep -rl "D\.N\.A_Billing" index.php login.php cek_tagihan.p
 ```
 
 > **Catatan:** Perintah di atas hanya menyesuaikan judul tampilan aplikasi dan tidak mengubah struktur sistem inti di dalam nya
-> (**D.N.A_NETWORK by MSP_NET**
+> (**by MSP_NET**
 
 ## Aktivasi Lisensi Perangkat
 Setelah instalasi selesai, buka `http://IP-STB-ANDA` di browser. Aplikasi akan menampilkan **Hardware ID** unik perangkat Anda. Kirimkan Hardware ID tersebut kepada pengembang (**by MSP_NET** — WhatsApp: 0895-6307-20504) untuk memperoleh **Kode Aktivasi** dan membuat akun Owner Anda pertama kali.
@@ -42,10 +42,10 @@ bash /var/www/html/tunnel.sh
 > **Catatan Pengguna Pilihan 1 (Link Cepat Gratis):**
 > - Tunnel berjalan **24 jam** di latar belakang (`dna-tunnel.service`), namun alamat URL `trycloudflare.com` akan berubah setiap kali STB mati lampu/reboot.
 > - Untuk melihat URL terbaru setelah STB reboot, jalankan: `journalctl -u dna-tunnel.service | grep trycloudflare | tail -n 1`
-> - Untuk link permanen yang tidak pernah berubah meskipun STB mati lampu, gunakan **Pilihan 2 (Cloudflare Zero Trust)**.
+> - Untuk link permanen yang tidak pernah berubah meskipun STB mati lampu, gunakan **Pilihan 2 (hubungi pengembang)**.
 
 ## 🌐 Layanan Sewa Subdomain Tunnel Permanen (24 Jam Nonstop)
-Tidak ingin repot membeli domain sendiri atau pusing dengan link gratis yang berubah-ubah saat STB mati lampu? Pengembang (**D.N.A_NETWORK by MSP_NET**) menyediakan **Subdomain Tunnel Permanen (HTTPS/SSL Aktif)** siap pakai:
+Tidak ingin repot membeli domain sendiri atau pusing dengan link gratis yang berubah-ubah saat STB mati lampu? Pengembang (**by MSP_NET**) menyediakan **Subdomain Tunnel Permanen (HTTPS/SSL Aktif)** siap pakai:
 
 | Paket Sewa | Fitur & Keuntungan | Harga |
 | :--- | :--- | :--- |
