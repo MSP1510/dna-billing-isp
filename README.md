@@ -31,3 +31,10 @@ cd /var/www/html && grep -rl "D\.N\.A_Billing" index.php login.php cek_tagihan.p
 
 ## Aktivasi Lisensi Perangkat
 Setelah instalasi selesai, buka `http://IP-STB-ANDA` di browser. Aplikasi akan menampilkan **Hardware ID** unik perangkat Anda. Kirimkan Hardware ID tersebut kepada pengembang (**by MSP_NET** — WhatsApp: 0895-6307-20504) untuk memperoleh **Kode Aktivasi** dan membuat akun Owner Anda pertama kali.
+
+## Membuat Link Tunnel Publik (Akses dari Luar Jaringan Tanpa IP Publik)
+Setelah aplikasi terinstal dan **lisensi aktivasi sudah aktif**, jalankan perintah berikut di terminal SSH STB untuk membuat link akses publik (HTTPS):
+
+```bash
+bash /var/www/html/tunnel.sh
+```
