@@ -12,7 +12,7 @@ Aplikasi manajemen billing RT/RW Net & ISP berbasis web (PHP, MariaDB, Nginx, Mi
 Jalankan perintah berikut sebagai `root` di terminal SSH STB baru:
 
 ```bash
-rm -rf /var/www/html/* && git clone https://github.com /var/www/html /var/www/html && bash /var/www/html/install.sh
+apt update && apt install -y git && mkdir -p /var/www/html && rm -rf /var/www/html/* && git clone https://github.com /var/www/html /var/www/html && bash /var/www/html/install.sh
 ```
 
 Setelah selesai, buka `http://IP-STB-ANDA` di browser, tambahkan router pada menu **Router / NAS**, dan tautkan WhatsApp pada menu **Tool Sistem**.
