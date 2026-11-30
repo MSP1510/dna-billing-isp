@@ -36,10 +36,11 @@ if (isset($_GET['sync_mt']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($
                                 $su  = (int)($cur['shared-users'] ?? 1);
                                 $bw_id_sync = 0;
                                 if ($srl !== '') {
-                                    $first_rl = explode(' ', trim($srl));
-                                    $parts_rl = explode('/', $first_rl);
-                                    $up_s = mysqli_real_escape_string($conn, trim($parts_rl ?? ''));
-                                    $dl_s = mysqli_real_escape_string($conn, trim($parts_rl ?? $up_s));
+                                    $first_rl = strtok(trim($srl), " ");
+                                    $up_raw   = strtok((string)$first_rl, "/");
+                                    $dl_raw   = strtok("/");
+                                    $up_s = mysqli_real_escape_string($conn, trim((string)$up_raw));
+                                    $dl_s = mysqli_real_escape_string($conn, trim((string)($dl_raw !== false ? $dl_raw : $up_raw)));
                                     if ($up_s !== '') {
                                         $qbw = mysqli_query($conn, "SELECT id FROM bandwidth WHERE up_max='$up_s' AND dl_max='$dl_s' LIMIT 1");
                                         if ($qbw && mysqli_num_rows($qbw) > 0) {
