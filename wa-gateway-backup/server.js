@@ -120,7 +120,7 @@ app.post("/", async (req, res) => {
             sock.ev.on("creds.update", saveCreds);
             sock.ev.on("connection.update", (u) => {
                 if (u.connection === "open") saveState("TERHUBUNG", "");
-                if (u.connection === "close" && waStatus === "TERHUBUNG") setTimeout(startWA, 1500);
+                if (u.connection === "close") { const c = u.lastDisconnect?.error?.output?.statusCode; if (c !== DisconnectReason.loggedOut) setTimeout(startWA, 1000); }
             });
             await new Promise((resolve) => {
                 const t = setTimeout(resolve, 4000);
