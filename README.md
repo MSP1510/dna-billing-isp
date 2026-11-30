@@ -17,14 +17,15 @@ apt update && apt install -y git && mkdir -p /var/www/html && rm -rf /var/www/ht
 
 Setelah selesai, buka `http://IP-STB-ANDA` di browser, tambahkan router pada menu **Router / NAS**, dan tautkan WhatsApp pada menu **Tool Sistem**.
 
-## Mengganti Nama Usaha / Brand Wi-Fi (Tanpa Mengubah Copyright Pengembang)
+## Mengganti Nama Usaha / Brand Wi-Fi Anda sendiri
 Pengguna dapat mengganti nama tampilan aplikasi sesuai nama usaha Wi-Fi masing-masing melalui terminal SSH STB dengan menjalankan perintah berikut (ganti `NAMA_WIFI_ANDA` sesuai nama usaha Anda):
 
 ```bash
 cd /var/www/html && grep -rl "D\.N\.A_Billing" index.php login.php cek_tagihan.php pages/ | xargs sed -i 's/D\.N\.A_Billing/NAMA_WIFI_ANDA/g'
 ```
 
-> **Catatan:** Perintah di atas hanya menyesuaikan judul tampilan aplikasi dan tidak mengubah struktur sistem inti maupun hak cipta pengembang (**D.N.A_NETWORK by MSP_NET** — WhatsApp: 0895-6307-20504).
+> **Catatan:** Perintah di atas hanya menyesuaikan judul tampilan aplikasi dan tidak mengubah struktur sistem inti di dalam nya
+> (**D.N.A_NETWORK by MSP_NET**
 
 ## Aktivasi Lisensi Perangkat
-Setelah instalasi selesai, buka `http://IP-STB-ANDA` di browser. Aplikasi akan menampilkan **Hardware ID** unik perangkat Anda. Kirimkan Hardware ID tersebut kepada pengembang (**D.N.A_NETWORK by MSP_NET** — WhatsApp: 0895-6307-20504) untuk memperoleh **Kode Aktivasi** dan membuat akun Owner pertama kali.
+Setelah instalasi selesai, buka `http://IP-STB-ANDA` di browser. Aplikasi akan menampilkan **Hardware ID** unik perangkat Anda. Kirimkan Hardware ID tersebut kepada pengembang (**by MSP_NET** — WhatsApp: 0895-6307-20504) untuk memperoleh **Kode Aktivasi** dan membuat akun Owner Anda pertama kali.
