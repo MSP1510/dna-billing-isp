@@ -147,10 +147,15 @@ if (isset($_GET['act']) && isset($_GET['id'])) {
             sinkronMikrotik($conn, $api, $p, $pk, 'aktif');
             require_once __DIR__ . '/../cetak_invoice_pdf.php';
             $pdf_inf = buatPdfInvoiceLunas($conn, $id);
-            if ($pdf_inf && !empty($p['no_wa'])) {
-                $psn_lns = "*PEMBAYARAN LUNAS & BUKA ISOLIR*\nYth. Bpk/Ibu *{$pdf_inf['nama']}*,\nTerima kasih telah melakukan pembayaran tagihan internet sebesar *Rp {$pdf_inf['nominal']}* (No. Invoice: *{$pdf_inf['no_inv']}*).\nStatus layanan Wi-Fi Anda telah *AKTIF KEMBALI*. Terlampir bukti *PDF Invoice Lunas* Anda.";
+            if (!empty($p['no_wa'])) {
+            if ($pdf_inf) {
+                $psn_lns = "✅ *PEMBAYARAN LUNAS & BUKA ISOLIR*\nYth. Bpk/Ibu *{$pdf_inf['nama']}*,\nTerima kasih telah melakukan pembayaran tagihan internet sebesar *Rp {$pdf_inf['nominal']}* (No. Invoice: *{$pdf_inf['no_inv']}*).\n\nStatus layanan internet Wi-Fi Anda telah *AKTIF KEMBALI* dan sudah dapat digunakan.\nTerlampir bukti *PDF Invoice Lunas* Anda.\n\nTerima kasih.\n*D.N.A_NETWORK by MSP_NET*";
                 kirimWA($conn, $p['no_wa'], $psn_lns, $pdf_inf['url']);
+            } else {
+                $psn_lns = "✅ *KONFIRMASI PEMBAYARAN & AKTIVASI LAYANAN*\nYth. Bpk/Ibu *{$p['nama']}* (ID: *" . ($p['kode_pel'] ?: $id) . "*),\nTerima kasih, pembayaran Anda telah kami terima.\n\nStatus layanan internet Wi-Fi Anda saat ini sudah *AKTIF KEMBALI* dan dapat digunakan seperti biasa.\n\nTerima kasih.\n*D.N.A_NETWORK by MSP_NET*";
+                kirimWA($conn, $p['no_wa'], $psn_lns);
             }
+        }
         } elseif ($act == 'renew') {
         mysqli_query($conn,"UPDATE pelanggan SET status='aktif', tgl_perpanjang=NOW(), jatuh_tempo=DATE_ADD(CURDATE(), INTERVAL 30 DAY) WHERE id=$id");
         sinkronMikrotik($conn, $api, $p, $pk, 'aktif');
