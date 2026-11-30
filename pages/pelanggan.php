@@ -150,7 +150,7 @@ if (isset($_GET['act']) && isset($_GET['id'])) {
             if (!empty($p['no_wa'])) {
             if ($pdf_inf) {
                 $psn_lns = "✅ *PEMBAYARAN LUNAS & BUKA ISOLIR*\nYth. Bpk/Ibu *{$pdf_inf['nama']}*,\nTerima kasih telah melakukan pembayaran tagihan internet sebesar *Rp {$pdf_inf['nominal']}* (No. Invoice: *{$pdf_inf['no_inv']}*).\n\nStatus layanan internet Wi-Fi Anda telah *AKTIF KEMBALI* dan sudah dapat digunakan.\nUnduh / Lihat Bukti *PDF Invoice Lunas* Anda di:
-{portal_url}/cetak_invoice_pdf.php?pel_id=\n\nTerima kasih.\n*D.N.A_NETWORK by MSP_NET*";
+{portal_url}/cetak_invoice_pdf.php?pel_id={$id}\n\nTerima kasih.\n*D.N.A_NETWORK by MSP_NET*";
                 kirimWA($conn, $p['no_wa'], $psn_lns, $pdf_inf['url']);
             } else {
                 $psn_lns = "✅ *KONFIRMASI PEMBAYARAN & AKTIVASI LAYANAN*\nYth. Bpk/Ibu *{$p['nama']}* (ID: *" . ($p['kode_pel'] ?: $id) . "*),\nTerima kasih, pembayaran Anda telah kami terima.\n\nStatus layanan internet Wi-Fi Anda saat ini sudah *AKTIF KEMBALI* dan dapat digunakan seperti biasa.\n\nTerima kasih.\n*D.N.A_NETWORK by MSP_NET*";

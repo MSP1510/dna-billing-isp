@@ -57,11 +57,16 @@ app.post('/send-message', async (req, res) => {
     if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
     if (waStatus !== 'TERHUBUNG') return res.json({ status: false, msg: 'WA belum di-scan' });
     try {
-        const jid = number + '@s.whatsapp.net';
-        if (image_url && image_url.includes('/uploads/')) {
-            const lp = '/var/www/html/uploads/' + image_url.split('/uploads/')[1];
+        const jid = number + \x27@s.whatsapp.net\x27;
+        if (image_url && image_url.toLowerCase().endsWith(\x27.pdf\x27)) {
+            const pdfSrc = image_url.includes(\x27/uploads/\x27)
+                ? fs.readFileSync(\x27/var/www/html/uploads/\x27 + image_url.split(\x27/uploads/\x27))
+                : { url: image_url };
+            await sock.sendMessage(jid, { document: pdfSrc, mimetype: \x27application/pdf\x27, fileName: \x27Invoice_Lunas.pdf\x27, caption: message });
+        } else if (image_url && image_url.includes(\x27/uploads/\x27)) {
+            const lp = \x27/var/www/html/uploads/\x27 + image_url.split(\x27/uploads/\x27);
             await sock.sendMessage(jid, { image: fs.readFileSync(lp), caption: message });
-        } else if (image_url && image_url.startsWith('http')) {
+        } else if (image_url && image_url.toLowerCase().match(/\.(jpg|jpeg|png|webp)(\?.*)?$/)) {
             await sock.sendMessage(jid, { image: { url: image_url }, caption: message });
         } else {
             await sock.sendMessage(jid, { text: message });
