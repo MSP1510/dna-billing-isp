@@ -30,7 +30,7 @@ if (isset($_GET['sync_mt']) || ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($
                     foreach ($rows as $l) {
                         if ($l === '!re') {
                             $nm = trim($cur['name'] ?? '');
-                            if ($nm !== '' && !in_array(strtolower($nm), ['default','default-encryption'])) {
+                            if ($nm !== '' && !in_array(strtolower($nm), ['default','default-encryption']) && strpos($nm, '.') === false && !preg_match('/(tunnel|vpn|remote|sstp|l2tp|ovpn)/i', $nm)) {
                                 $snm = mysqli_real_escape_string($conn, $nm);
                                 $srl = mysqli_real_escape_string($conn, $cur['rate-limit'] ?? '');
                                 $su  = (int)($cur['shared-users'] ?? 1);
