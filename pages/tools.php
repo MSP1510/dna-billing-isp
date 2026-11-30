@@ -149,4 +149,4 @@ function prosesIco(inp){
 }
 </script>
 
-<?php if (($wa_st ?? '') !== 'TERHUBUNG' && empty($wa_qr)): ?><script>setTimeout(function(){ location.reload(); }, 2500);</script><?php endif; ?>
+<?php if (($wa_st['status'] ?? '') !== 'TERHUBUNG' && empty($wa_st['qr'])): ?><script>setTimeout(function(){ location.reload(); }, 2500);</script><?php endif; ?>

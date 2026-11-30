@@ -6,7 +6,7 @@ const pino = require('pino');
 
 const app = express();
 app.use(express.json());
-let sock, waStatus = 'Menunggu QR...';
+let sock = null, waStatus = 'Menunggu QR...';
 
 function saveState(st, qr = '') {
     waStatus = st;
@@ -16,6 +16,7 @@ saveState('Memulai WhatsApp...');
 
 async function startWA() {
     try {
+        fs.mkdirSync('/opt/dna-wa-gateway/auth_session', { recursive: true });
         const { state, saveCreds } = await useMultiFileAuthState('/opt/dna-wa-gateway/auth_session');
         const { version } = await fetchLatestBaileysVersion();
         sock = makeWASocket({
@@ -41,42 +42,42 @@ async function startWA() {
                     fs.rmSync('/opt/dna-wa-gateway/auth_session', { recursive: true, force: true });
                     fs.mkdirSync('/opt/dna-wa-gateway/auth_session', { recursive: true });
                 }
-                saveState('Menghubungkan ulang...', '');
-                setTimeout(startWA, 3000);
+                saveState('Membuat QR Code baru...', '');
+                setTimeout(startWA, 2000);
             }
         });
     } catch (err) {
-        saveState('Gagal memuat versi WA, mencoba ulang...', '');
-        setTimeout(startWA, 5000);
+        saveState('Menghubungkan ulang...', '');
+        setTimeout(startWA, 3000);
     }
 }
 startWA();
 
-app.post(\x27/logout\x27, async (req, res) => {
+app.post('/logout', async (req, res) => {
     const { api_key } = req.body || {};
-    if (api_key !== \x27dna-secret-key\x27) return res.status(403).json({ status: false, msg: \x27API Key salah\x27 });
+    if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
     try { if (sock) await sock.logout().catch(() => {}); } catch (e) {}
     try { if (sock && sock.ws) sock.ws.close(); } catch (e) {}
-    fs.rmSync(\x27/opt/dna-wa-gateway/auth_session\x27, { recursive: true, force: true });
-    fs.mkdirSync(\x27/opt/dna-wa-gateway/auth_session\x27, { recursive: true });
-    saveState(\x27Membuat QR Code baru...\x27, \x27\x27);
+    fs.rmSync('/opt/dna-wa-gateway/auth_session', { recursive: true, force: true });
+    fs.mkdirSync('/opt/dna-wa-gateway/auth_session', { recursive: true });
+    saveState('Membuat QR Code baru...', '');
     setTimeout(startWA, 800);
-    res.json({ status: true, msg: \x27Sesi diputus, membuat QR baru\x27 });
+    res.json({ status: true, msg: 'Sesi diputus, membuat QR baru' });
 });
 
-app.post(\x27/send-message\x27, async (req, res) => {
+app.post('/send-message', async (req, res) => {
     const { api_key, number, message, image_url } = req.body;
     if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
     if (waStatus !== 'TERHUBUNG') return res.json({ status: false, msg: 'WA belum di-scan' });
     try {
-        const jid = number + \x27@s.whatsapp.net\x27;
-        if (image_url && image_url.toLowerCase().endsWith(\x27.pdf\x27)) {
-            const pdfSrc = image_url.includes(\x27/uploads/\x27)
-                ? fs.readFileSync(\x27/var/www/html/uploads/\x27 + image_url.split(\x27/uploads/\x27))
+        const jid = number + '@s.whatsapp.net';
+        if (image_url && image_url.toLowerCase().endsWith('.pdf')) {
+            const pdfSrc = image_url.includes('/uploads/')
+                ? fs.readFileSync('/var/www/html/uploads/' + image_url.split('/uploads/'))
                 : { url: image_url };
-            await sock.sendMessage(jid, { document: pdfSrc, mimetype: \x27application/pdf\x27, fileName: \x27Invoice_Lunas.pdf\x27, caption: message });
-        } else if (image_url && image_url.includes(\x27/uploads/\x27)) {
-            const lp = \x27/var/www/html/uploads/\x27 + image_url.split(\x27/uploads/\x27);
+            await sock.sendMessage(jid, { document: pdfSrc, mimetype: 'application/pdf', fileName: 'Invoice_Lunas.pdf', caption: message });
+        } else if (image_url && image_url.includes('/uploads/')) {
+            const lp = '/var/www/html/uploads/' + image_url.split('/uploads/');
             await sock.sendMessage(jid, { image: fs.readFileSync(lp), caption: message });
         } else if (image_url && image_url.toLowerCase().match(/\.(jpg|jpeg|png|webp)(\?.*)?$/)) {
             await sock.sendMessage(jid, { image: { url: image_url }, caption: message });
