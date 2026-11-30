@@ -1,25 +1,15 @@
 <?php cekAkses(['owner']);
 if (isset($_POST['logout_wa'])) {
-    @shell_exec("sudo /usr/bin/rm -rf /opt/dna-wa-gateway/auth_session/* /tmp/dna_wa.json");
-    @shell_exec("sudo /usr/bin/systemctl restart dna-wa.service");
-    sleep(2);
-    echo "<div class=\x27card\x27 style=\x27border-left:4px solid #f39c12;background:#fffbeb\x27><b>Sesi WhatsApp Lama Diputuskan!</b> Tunggu 3-5 detik lalu klik <b>Refresh QR Code</b> jika QR baru belum muncul.</div>";
-}
-if (isset($_POST['save_pay'])) {
-    $qris_url = mysqli_real_escape_string($conn, $_POST['qris']);
-    if (!empty($_FILES['foto_qris']['name'])) {
-        $ext = strtolower(pathinfo($_FILES['foto_qris']['name'], PATHINFO_EXTENSION));
-        if (in_array($ext, ['jpg','jpeg','png','webp'])) {
-            $fname = "qris_dna_" . time() . "." . $ext;
-            if (move_uploaded_file($_FILES['foto_qris']['tmp_name'], "/var/www/html/uploads/" . $fname)) {
-                $qris_url = "/uploads/" . $fname;
-            }
+    @shell_exec("sudo rm -rf /opt/dna-wa-gateway/auth_session/* /tmp/dna_wa.json 2>&1");
+    @shell_exec("sudo systemctl restart dna-wa.service 2>&1");
+    for ($i = 0; $i < 8; $i++) {
+        usleep(500000);
+        if (file_exists("/tmp/dna_wa.json")) {
+            $j = @json_decode(@file_get_contents("/tmp/dna_wa.json"), true);
+            if (!empty($j["qr"]) || ($j["status"] ?? "") === "TERHUBUNG") break;
         }
     }
-    $ncs = mysqli_real_escape_string($conn, trim($_POST['no_cs'] ?? ''));
-    mysqli_query($conn, "UPDATE pengaturan SET no_cs='$ncs', info_bank='$_POST[bank]', info_ewallet='$_POST[ewal]', url_qris='$qris_url', wa_endpoint='$_POST[ep]', wa_api_key='$_POST[ky]' WHERE id=1");
-    echo "<div class='card' style='border-left:4px solid #00a65a'>Pengaturan Bank, E-Wallet & QRIS tersimpan!</div>";
-    $cfg = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM pengaturan WHERE id=1"));
+    echo "<script>location.href=\x27?page=tools\x27;</script>"; exit;
 }
 $wa_raw = @file_get_contents('/tmp/dna_wa.json');
 $wa_st = $wa_raw ? json_decode($wa_raw, true) : ['status'=>'Menunggu service WA...','qr'=>''];
