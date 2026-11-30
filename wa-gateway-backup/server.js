@@ -69,7 +69,10 @@ app.post('/pair-code', async (req, res) => {
             if (u.connection === 'open') saveState('TERHUBUNG', '');
             if (u.connection === 'close' && waStatus === 'TERHUBUNG') setTimeout(startWA, 1500);
         });
-        await new Promise(r => setTimeout(r, 2000));
+        await new Promise((resolve) => {
+            const t = setTimeout(resolve, 4000);
+            sock.ev.on('connection.update', (u) => { if (u.qr) { clearTimeout(t); resolve(); } });
+        });
         const code = await sock.requestPairingCode(num);
         const fmt = code.match(/.{1,4}/g)?.join('-') || code;
         saveState('Kode Pairing: ' + fmt, '');

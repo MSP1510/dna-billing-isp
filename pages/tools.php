@@ -8,7 +8,7 @@ if (isset($_POST['req_pair'])) {
         CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
         CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "phone" => $ph]),
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 10
+        CURLOPT_TIMEOUT => 25
     ]);
     $res = json_decode((string)@curl_exec($ch), true);
     @curl_close($ch);
