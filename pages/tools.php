@@ -1,4 +1,24 @@
 <?php cekAkses(['owner']);
+if (isset($_POST['req_pair'])) {
+    $ph = preg_replace("/\D/", "", trim($_POST['pair_phone'] ?? ''));
+    if (strpos($ph, '0') === 0) $ph = '62' . substr($ph, 1);
+    $ch = curl_init("http://127.0.0");
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "phone" => $ph]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 10
+    ]);
+    $res = json_decode((string)@curl_exec($ch), true);
+    @curl_close($ch);
+    if (!empty($res["code"])) {
+        echo "<div class=\x27card\x27 style=\x27border-left:4px solid #27ae60;background:#ecfdf5;text-align:center\x27><div style=\x27font-size:12px;color:#065f46;font-weight:700\x27>Masukkan Kode Pairing ini di WhatsApp HP (Perangkat Tertaut &rarr; Tautkan dengan nomor telepon):</div><div style=\x27font-size:28px;font-weight:900;letter-spacing:4px;color:#065f46;margin:8px 0\x27>{$res[\x27code\x27]}</div></div>";
+    } else {
+        $em = htmlspecialchars($res["msg"] ?? "Gagal meminta kode pairing, coba Refresh lalu ulangi.");
+        echo "<div class=\x27card\x27 style=\x27border-left:4px solid #e74c3c;background:#fef2f2;color:#991b1b\x27><b>Gagal:</b> $em</div>";
+    }
+}
 if (isset($_POST['logout_wa'])) {
     $ch = curl_init("http://127.0.0");
     curl_setopt_array($ch, [
@@ -34,7 +54,11 @@ $wa_st = $wa_raw ? json_decode($wa_raw, true) : ['status'=>'Menunggu service WA.
     <?php elseif($wa_st['status']=='TERHUBUNG'): ?>
       <div style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;font-size:13px">Nomor WhatsApp Anda sudah terhubung!</div>
     <?php endif; ?>
-    <form method="POST" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+    <form method="POST" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+  <input name="pair_phone" placeholder="Atau Nomor WA (62812...)" style="flex:1;min-width:160px" required>
+  <button type="submit" name="req_pair" class="btn btn-g">Minta Kode Pairing</button>
+</form>
+<form method="POST" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
   <a href="?page=tools" class="btn">Refresh QR Code</a>
   <button type="submit" name="logout_wa" onclick="return confirm('Putuskan tautan nomor WhatsApp saat ini dan buat QR Code baru?')" class="btn btn-r">Logout / Ganti Nomor WA</button>
 </form>
