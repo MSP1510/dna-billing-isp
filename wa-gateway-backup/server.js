@@ -52,7 +52,19 @@ async function startWA() {
 }
 startWA();
 
-app.post('/send-message', async (req, res) => {
+app.post(\x27/logout\x27, async (req, res) => {
+    const { api_key } = req.body || {};
+    if (api_key !== \x27dna-secret-key\x27) return res.status(403).json({ status: false, msg: \x27API Key salah\x27 });
+    try { if (sock) await sock.logout().catch(() => {}); } catch (e) {}
+    try { if (sock && sock.ws) sock.ws.close(); } catch (e) {}
+    fs.rmSync(\x27/opt/dna-wa-gateway/auth_session\x27, { recursive: true, force: true });
+    fs.mkdirSync(\x27/opt/dna-wa-gateway/auth_session\x27, { recursive: true });
+    saveState(\x27Membuat QR Code baru...\x27, \x27\x27);
+    setTimeout(startWA, 800);
+    res.json({ status: true, msg: \x27Sesi diputus, membuat QR baru\x27 });
+});
+
+app.post(\x27/send-message\x27, async (req, res) => {
     const { api_key, number, message, image_url } = req.body;
     if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
     if (waStatus !== 'TERHUBUNG') return res.json({ status: false, msg: 'WA belum di-scan' });

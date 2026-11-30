@@ -1,12 +1,20 @@
 <?php cekAkses(['owner']);
 if (isset($_POST['logout_wa'])) {
-    @shell_exec("sudo rm -rf /opt/dna-wa-gateway/auth_session/* /tmp/dna_wa.json 2>&1");
-    @shell_exec("sudo systemctl restart dna-wa.service 2>&1");
-    for ($i = 0; $i < 8; $i++) {
-        usleep(500000);
+    $ch = curl_init("http://127.0.0");
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
+        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key"]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 5
+    ]);
+    @curl_exec($ch);
+    @curl_close($ch);
+    for ($i = 0; $i < 10; $i++) {
+        usleep(400000);
         if (file_exists("/tmp/dna_wa.json")) {
             $j = @json_decode(@file_get_contents("/tmp/dna_wa.json"), true);
-            if (!empty($j["qr"]) || ($j["status"] ?? "") === "TERHUBUNG") break;
+            if (!empty($j["qr"])) break;
         }
     }
     echo "<script>location.href=\x27?page=tools\x27;</script>"; exit;
@@ -140,3 +148,5 @@ function prosesIco(inp){
   r.readAsDataURL(f);
 }
 </script>
+
+<?php if (($wa_st ?? '') !== 'TERHUBUNG' && empty($wa_qr)): ?><script>setTimeout(function(){ location.reload(); }, 2500);</script><?php endif; ?>
