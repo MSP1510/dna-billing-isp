@@ -142,10 +142,10 @@ app.post("/send-message", async (req, res) => {
     try {
         const jid = number + '@s.whatsapp.net';
         if (image_url && image_url.toLowerCase().endsWith('.pdf')) {
-            const pdfSrc = image_url.includes('/uploads/') ? fs.readFileSync('/var/www/html/uploads/' + image_url.split('/uploads/')) : { url: image_url };
+            const pdfSrc = image_url.includes('/uploads/') ? fs.readFileSync('/var/www/html/uploads/' + image_url.split('/uploads/').pop()) : { url: image_url };
             await sock.sendMessage(jid, { document: pdfSrc, mimetype: 'application/pdf', fileName: 'Invoice_Lunas.pdf', caption: message });
         } else if (image_url && image_url.includes('/uploads/')) {
-            await sock.sendMessage(jid, { image: fs.readFileSync('/var/www/html/uploads/' + image_url.split('/uploads/')), caption: message });
+            await sock.sendMessage(jid, { image: fs.readFileSync('/var/www/html/uploads/' + image_url.split('/uploads/').pop()), caption: message });
         } else if (image_url && image_url.toLowerCase().match(/\.(jpg|jpeg|png|webp)(\?.*)?$/)) {
             await sock.sendMessage(jid, { image: { url: image_url }, caption: message });
         } else {
