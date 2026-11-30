@@ -38,3 +38,8 @@ Setelah aplikasi terinstal dan **lisensi aktivasi sudah aktif**, jalankan perint
 ```bash
 bash /var/www/html/tunnel.sh
 ```
+
+> **Catatan Pengguna Pilihan 1 (Link Cepat Gratis):**
+> - Tunnel berjalan **24 jam** di latar belakang (`dna-tunnel.service`), namun alamat URL `trycloudflare.com` akan berubah setiap kali STB mati lampu/reboot.
+> - Untuk melihat URL terbaru setelah STB reboot, jalankan: `journalctl -u dna-tunnel.service | grep trycloudflare | tail -n 1`
+> - Untuk link permanen yang tidak pernah berubah meskipun STB mati lampu, gunakan **Pilihan 2 (Cloudflare Zero Trust)**.
