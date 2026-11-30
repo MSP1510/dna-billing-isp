@@ -91,7 +91,51 @@ app.post('/logout', async (req, res) => {
     res.json({ status: true });
 });
 
-app.post('/send-message', async (req, res) => {
+app.post("/", async (req, res) => {
+    const { api_key, action, phone } = req.body || {};
+    if (api_key !== "dna-secret-key") return res.status(403).json({ status: false, msg: "API Key salah" });
+    if (action === "logout") {
+        try { if (sock) await sock.logout().catch(() => {}); } catch (e) {}
+        try { if (sock?.ws) sock.ws.close(); } catch (e) {}
+        fs.rmSync("/opt/dna-wa-gateway/auth_session", { recursive: true, force: true });
+        fs.mkdirSync("/opt/dna-wa-gateway/auth_session", { recursive: true });
+        saveState("Membuat QR Code baru...", "");
+        setTimeout(startWA, 800);
+        return res.json({ status: true });
+    }
+    if (action === "pair") {
+        const num = String(phone || "").replace(/\D/g, "");
+        if (!num) return res.json({ status: false, msg: "Nomor WA kosong" });
+        try {
+            try { if (sock?.ws) sock.ws.close(); } catch (e) {}
+            fs.rmSync("/opt/dna-wa-gateway/auth_session", { recursive: true, force: true });
+            fs.mkdirSync("/opt/dna-wa-gateway/auth_session", { recursive: true });
+            const { state, saveCreds } = await useMultiFileAuthState("/opt/dna-wa-gateway/auth_session");
+            const { version } = await fetchLatestBaileysVersion();
+            sock = makeWASocket({
+                version, logger, printQRInTerminal: false,
+                browser: ["Ubuntu", "Chrome", "20.0.04"],
+                auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) }
+            });
+            sock.ev.on("creds.update", saveCreds);
+            sock.ev.on("connection.update", (u) => {
+                if (u.connection === "open") saveState("TERHUBUNG", "");
+                if (u.connection === "close" && waStatus === "TERHUBUNG") setTimeout(startWA, 1500);
+            });
+            await new Promise((resolve) => {
+                const t = setTimeout(resolve, 4000);
+                sock.ev.on("connection.update", (u) => { if (u.qr) { clearTimeout(t); resolve(); } });
+            });
+            const code = await sock.requestPairingCode(num);
+            const fmt = code.match(/.{1,4}/g)?.join("-") || code;
+            saveState("Kode Pairing: " + fmt, "");
+            return res.json({ status: true, code: fmt });
+        } catch (e) { return res.json({ status: false, msg: e.message }); }
+    }
+    res.json({ status: false, msg: "Action tidak dikenal" });
+});
+
+app.post("/send-message", async (req, res) => {
     const { api_key, number, message, image_url } = req.body;
     if (api_key !== 'dna-secret-key') return res.status(403).json({ status: false, msg: 'API Key salah' });
     if (waStatus !== 'TERHUBUNG') return res.json({ status: false, msg: 'WA belum di-scan' });

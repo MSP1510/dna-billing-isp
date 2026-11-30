@@ -6,7 +6,7 @@ if (isset($_POST['req_pair'])) {
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
-        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "phone" => $ph]),
+        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "action" => "pair", "phone" => $ph]),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 25
     ]);
@@ -24,7 +24,7 @@ if (isset($_POST['logout_wa'])) {
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ["Content-Type: application/json"],
-        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key"]),
+        CURLOPT_POSTFIELDS => json_encode(["api_key" => $cfg["wa_api_key"] ?? "dna-secret-key", "action" => "logout"]),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 5
     ]);
