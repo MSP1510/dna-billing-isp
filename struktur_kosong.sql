@@ -89,7 +89,7 @@ CREATE TABLE `keuangan` (
   `jumlah` decimal(12,2) NOT NULL,
   `tanggal` datetime DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=47 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -629,7 +629,7 @@ CREATE TABLE `wa_jadwal` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 22:24:10
+-- Dump completed on 2026-11-30 22:28:43
 /*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (aarch64)
 --
@@ -658,18 +658,6 @@ INSERT INTO `users` VALUES
 (1,'Mang Piyan','owner','1510','owner','aktif','dashboard,session,router,odp,paket,pelanggan,tagihan,keuangan,aset,voucher,tiket,neighbor');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping data for table `pengaturan`
---
--- WHERE:  id=1
-
-LOCK TABLES `pengaturan` WRITE;
-/*!40000 ALTER TABLE `pengaturan` DISABLE KEYS */;
-INSERT INTO `pengaturan` VALUES
-(1,'D.N.A_Billing','http://127.0.0.1:3001/send-message','dna-secret-key','192.168.88.1','admin','','*TAGIHAN INTERNET D.N.A_NETWORK*\r\nHalo Kak *{nama}* (ID: {id_pel}),\r\nTagihan periode *{periode}* sebesar *Rp {nominal}* telah terbit Yahh. Pastikan Segera Melakukan pembayaran Sebelum tanggal Jatuh Tempo, Agar koneksi Internet Tetap Berjalan Normal Tanpa Ada Hambatan ☺️\r\nTanggal Jatuh tempo: *{jatuh_tempo}*.\r\n\r\n*Metode Pembayaran:*\r\n• Bank: {bank}\r\n• E-Wallet: {ewallet}\r\n\r\nMohon kirim bukti transfer setelah membayar. Ke Nomor Admin Kami.\r\nTerima kasih. Salam Hangat Dari kami Admin\r\n_D.N.A_NETWORK_\r\n\r\nCek detail tagihan, rekening & unduh QRIS di:\r\n{portal_url}/cek_tagihan.php?q={nama}','*BUKTI PEMBAYARAN LUNAS*\r\nTerima kasih Kak *{nama}*,\r\nPembayaran invoice *{invoice}* sebesar *Rp {nominal}* telah kami terima ({metode}).\r\nLayanan aktif hingga Tanggal *{jatuh_tempo}*.\r\nTerimakasih Telah Setia memakai Layanan Kami🙏🏻\r\nSalam Hangat Dari Admin \r\n_D.N.A_NETWORK_\r\n\r\nLihat status LUNAS & unduh bukti Invoice Anda di:\r\n{portal_url}/cek_tagihan.php?q={nama}','BCA : 7640774180 SeaBank : 901608830495 a/n SUHENDI','DANA : 085773911138','/uploads/qris_dna_1795881204.jpg','*INFO GANGGUAN JARINGAN - WIFI D.N.A_NETWORK*\r\nHalo Kak *{nama}* (ID: {id_pel}),\r\nKami informasikan bahwa layanan internet di area Anda Kini sedang mengalami gangguan (*{ket_gangguan}*).\r\nSaat ini *Tim Teknisi kami sedang melakukan perbaikan* di lapangan. Mohon maaf atas ketidaknyamanannya.\r\n_D.N.A_NETWORK_','*INFO PERBAIKAN TELAH SELESAI*\r\nHalo Kak *{nama}* (ID: {id_pel}),\r\nPerbaikan jaringan internet telah selesai dilakukan dan *layanan internet Anda sudah kembali NORMAL*.\r\nSilakan restart dengan Cara Cabut & Colokan kembali Adaptor modem/ONT Anda Dan apabila koneksi Masih belum tersambung otomatis. Segera Hubungi Nomor Admin kami, Agar Tim kami Bisa Langsung segera visit ke tempat anda.\r\nTerima kasih.\r\n_D.N.A_NETWORK_','+6288291309930');
-/*!40000 ALTER TABLE `pengaturan` ENABLE KEYS */;
-UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -679,4 +667,7 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-30 22:24:10
+-- Dump completed on 2026-11-30 22:28:43
+INSERT INTO `pengaturan` (`id`, `no_cs`, `info_bank`, `info_ewallet`, `url_qris`, `wa_endpoint`, `wa_api_key`)
+VALUES (1, '', '', '', '', 'http://127.0.0', 'dna-secret-key')
+ON DUPLICATE KEY UPDATE id=1;
